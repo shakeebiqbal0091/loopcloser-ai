@@ -1,12 +1,12 @@
 # Database Design — LoopCloser AI
 
 **Document ID:** LCA-DOC-006  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** Proposed logical model — not a migration or physical schema
 
 ## 1. Design principles
 
-- PostgreSQL is the operational source of truth.
+- PostgreSQL is the proposed operational source of truth (ADR-005, Proposed).
 - Every tenant-owned record is scoped to a workspace.
 - Personal and Professional workspaces are separate data boundaries.
 - Important changes are versioned and audited.
@@ -131,3 +131,10 @@ Retention periods are an open policy decision. Before production, define:
 - Backup retention and deletion propagation.
 
 A user-facing delete operation must not be implemented until its impact on audit, legal retention and linked evidence is specified. Preserve history by default.
+
+## 8. Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-12-14 | Original baseline (archived in `history/v1.0.0/`) |
+| 1.1.0 | 2026-12-15 | §1 PostgreSQL wording marked as proposed (ADR-005 remains Proposed) |

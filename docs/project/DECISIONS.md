@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.8.0  
+**Version:** 1.9.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -265,6 +265,8 @@
 - Open decisions #2 (single-user or invited members), #9 (scheduler process) and #10 (exporting follow-up text).
 - Phase 0 data-model additions and runtime choices, which remain open.
 
+**Update (2026-12-15):** The Phase 0 runtime choices and data-model additions listed above were later resolved by ADR-019 (approved runtime baseline) and ADR-020 (data-model additions approved as M1 design requirements). The decision recorded above is unchanged.
+
 ## ADR-019 — Approved runtime baseline
 
 **Status:** Confirmed by project owner (2026-12-15)  
@@ -362,3 +364,4 @@ For every material decision change:
 | 1.6.0 | 2026-12-15 | Added ADR-017 (one AI Worker orchestrator with four modular capabilities) |
 | 1.7.0 | 2026-12-15 | Added ADR-018 (deferred decisions resolved before their dependent milestone); open decision #4 scope expanded to match DATABASE_DESIGN §7 and SECURITY §7; #10 wording aligned with ADR-016 |
 | 1.8.0 | 2026-12-15 | Added ADR-019 (approved runtime baseline; exact versions verified in M1) and ADR-020 (data-model additions approved as M1 design requirements) |
+| 1.9.0 | 2026-12-15 | ADR-018: added an update note referencing ADR-019 and ADR-020 (no change to its decision or status) |

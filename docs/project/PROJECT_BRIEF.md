@@ -1,7 +1,7 @@
 # Project Brief — LoopCloser AI
 
 **Document ID:** LCA-DOC-001  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Proposed for owner review  
 **Owner:** Project owner  
 **Product name:** LoopCloser AI  
@@ -135,7 +135,7 @@ The Worker can identify candidate commitments and extract title, description, ow
 The system can request clarification or human review when the extraction is ambiguous, conflicting, low confidence or consequential.
 
 ### FR-06 Persistence
-The system stores commitments, source references, evidence, versions, approvals and audit events in PostgreSQL.
+The system stores commitments, source references, evidence, versions, approvals and audit events in the operational database (PostgreSQL proposed; ADR-005).
 
 ### FR-07 Monitoring
 Background jobs identify upcoming, overdue and potentially neglected commitments. Repeated job execution must be safe and idempotent.
@@ -191,8 +191,8 @@ Initial targets to validate during testing, not claims of guaranteed performance
 - Calendar is read-only for the MVP.
 - The first deployment is cloud-hosted; local development is supported.
 - The default display timezone is configurable and initially set to Asia/Karachi. Store timestamps in UTC.
-- Groq is the initial model provider, behind an abstraction so provider changes do not require rewriting domain logic.
-- PostgreSQL is the authoritative operational store.
+- Groq is the proposed initial model provider (ADR-008, Proposed), behind an abstraction so provider changes do not require rewriting domain logic.
+- PostgreSQL is the proposed authoritative operational store (ADR-005, Proposed).
 - The MCP server is independently deployable and independently testable.
 - A model's confidence score is a routing signal, not a calibrated probability or permission grant.
 
@@ -208,3 +208,4 @@ A user can capture a real commitment from a permitted source, inspect its eviden
 | 1.1.0 | 2026-12-14 | FR-04 "workspace suggestion" replaced by a misclassification flag; transfers require human approval (ADR-013) |
 | 1.2.0 | 2026-12-14 | §1 and §9 completion wording aligned: completion requires explicit human confirmation (ADR-014) |
 | 1.3.0 | 2026-12-15 | §3 step 7 "follow-up text"; approval records moved from MVP to Future candidates; FR-11 marked deferred from MVP (ADR-015) |
+| 1.4.0 | 2026-12-15 | §10 and FR-06 PostgreSQL wording marked as proposed (ADR-005 remains Proposed); §10 Groq wording marked as proposed (ADR-008 remains Proposed) |

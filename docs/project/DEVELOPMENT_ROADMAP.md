@@ -1,9 +1,9 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.5.0  
+**Version:** 1.6.0  
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
-**Current milestone:** M1 — System Design (not started; awaiting authorization)
+**Current milestone:** M1 — System Design in progress (authorized 2026-12-15 for design work only; no application implementation is authorized, and Proposed technology decisions remain Proposed)
 
 ## 1. Delivery approach
 
@@ -34,12 +34,14 @@ Deliverables:
 - Repository directory structure.
 - Runtime version, support-window and compatibility verification for the approved baseline (ADR-019).
 
+M1 design drafts are kept in `docs/design/`, separate from the governing documents in `docs/project/`. A draft is folded into the governing documents only after owner review and approval.
+
 Exit gate: Owner reviews and approves the design. Application coding must not begin before M1 approval.
 
 ### M2 — Backend and Database Foundation
 Deliverables:
 - Project scaffolding per the approved structure.
-- PostgreSQL (local development) and migrations.
+- PostgreSQL (local development; subject to ADR-005 approval) and migrations.
 - Shared domain-logic package (lifecycle, validation, permission decisions).
 - FastAPI domain API.
 - Authentication and authorization.
@@ -187,7 +189,7 @@ Exit gate: Security and operational acceptance criteria pass.
 
 ## 6. Current status
 
-M0 is completed. M1–M8 are not started. No application code, database or infrastructure exists.
+M0 is completed. M1 — System Design is in progress (authorized 2026-12-15 for design work only). No application implementation is authorized, and Proposed technology decisions remain Proposed until individually approved. M2–M8 are not started. No application code, database or infrastructure exists.
 
 ## 7. Change history
 
@@ -199,3 +201,4 @@ M0 is completed. M1–M8 are not started. No application code, database or infra
 | 1.3.0 | 2026-12-15 | §3 approval test items qualified as deferred from MVP (ADR-015) |
 | 1.4.0 | 2026-12-15 | §2 M0 open-questions statement updated (ADR-011 to ADR-018) |
 | 1.5.0 | 2026-12-15 | §2 M0 statement records Phase 0 Questions 8 and 10; M1 domain-model and runtime-verification deliverables (ADR-019, ADR-020) |
+| 1.6.0 | 2026-12-15 | M1 status in progress (authorized 2026-12-15 for design work only); `docs/design/` draft rule added; M2 PostgreSQL deliverable marked subject to ADR-005 |

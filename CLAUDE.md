@@ -2,8 +2,8 @@
 
 **Project:** LoopCloser AI  
 **Document Type:** Project-Wide Development Instructions  
-**Version:** 1.4.0  
-**Status:** Governing Instructions — Documentation Review  
+**Version:** 1.5.0  
+**Status:** Governing Instructions — M1 System Design (design work only)  
 **Primary Development Tool:** Claude Code  
 **Project Owner:** User  
 **Architecture:** Modular Application + Independently Deployable MCP Server
@@ -289,7 +289,7 @@ It must enforce its own security boundaries.
 
 Technology:
 
-- PostgreSQL.
+- PostgreSQL (proposed; ADR-005).
 
 Responsibilities:
 
@@ -939,7 +939,7 @@ A successful AI response alone does not prove that commitment extraction is corr
 
 # 21. Current Project State
 
-**Current milestone: M0 completed; M1 — System Design not started (awaiting authorization).**
+**Current milestone: M0 completed; M1 — System Design in progress (authorized 2026-12-15 for design work only; no application implementation is authorized, and Proposed technology decisions remain Proposed).**
 
 The project has an initial documentation package containing:
 
@@ -1005,3 +1005,4 @@ Follow the approved documentation, implement one milestone at a time, and never 
 | 1.2.0 | 2026-12-14 | §7.4 and §8.1 item 11 aligned with completion authority (ADR-014) |
 | 1.3.0 | 2026-12-15 | §21 lists all seven deferred decisions (ADR-018) |
 | 1.4.0 | 2026-12-15 | §6 approved runtime baseline recorded (ADR-019); table heading relabelled "Working technology baseline (ADR-012)" |
+| 1.5.0 | 2026-12-15 | Header and §21 status: M1 in progress (authorized 2026-12-15 for design work only); §5.1 E PostgreSQL marked proposed (ADR-005) |
