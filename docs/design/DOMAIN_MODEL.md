@@ -1,8 +1,8 @@
 # Domain Model — LoopCloser AI
 
 **Milestone:** M1 — System Design, Stage 1 (Domain model)  
-**Version:** 0.3.2  
-**Status:** Draft — not approved. Prepared for project-owner review. Not a governing document.  
+**Version:** 1.0.0  
+**Status:** Approved by project owner (2026-12-15) as the M1 Stage 1 domain model. Not yet folded into the governing documents. Does not approve M1, start Stage 2 or M2, or authorize implementation.  
 **Location rule:** M1 design drafts are kept in `docs/design/` and are folded into the governing documents in `docs/project/` only after owner review and approval (DEVELOPMENT_ROADMAP §2, M1).
 
 ---
@@ -32,7 +32,13 @@ Every rule and choice carries one label:
 | **[R]** | Recommendation by Claude Code. Open to change; not approved. |
 | **[?]** | Unresolved decision. Must not be treated as decided. |
 
-**ADR-021** (Stage 1 Domain-Model Decisions, confirmed 2026-12-15) records five owner decisions from this draft. Where a rule cites ADR-021, it is confirmed. The rest of this draft remains unapproved.
+**ADR-021** (Stage 1 Domain-Model Decisions, confirmed 2026-12-15) records five owner decisions from this draft. Where a rule cites ADR-021, it is confirmed.
+
+**Owner approval (2026-12-15).** The project owner approved this document as the M1 Stage 1 domain model (version 1.0.0). The labels above keep their original meaning as a record of where each rule came from. On approval:
+- **[D]** owner-directed choices are approved.
+- **[R]** recommendations are approved as the **Stage 1 baseline**. Later stages may revise them, with owner approval. An [R] item that is stated together with an open question (marked [?] or tied to an open U-question, for example the `detected` → `confirmed` recommendation and U10) remains open until that question is decided.
+- **[?]** items remain unresolved. U1–U12, U14, U16 and U17 stay open for their target stages; U13 and U15 are resolved.
+- This approval does not fold the model into the governing documents (DEVELOPMENT_ROADMAP §2, M1), approve M1 as a whole, start Stage 2 or M2, or authorize implementation.
 
 ## 3. Confirmed requirements this model must respect
 
@@ -494,3 +500,4 @@ Checked against ADR-013 to ADR-021, REVIEW_CONTRACT, AUTHORITY_ENVELOPE and DEVE
 | 0.3.0 | 2026-12-15 | Owner decisions recorded: U13 resolved (ADR-021, Stage 1 Domain-Model Decisions) and U15 resolved (single candidate rejection outcome, reason recorded in the Review Decision explanation); ADR-021 cited for the five decisions it confirms. Not approved. |
 | 0.3.1 | 2026-12-15 | Owner-requested corrections: Calendar connection ownership, isolation and transfer marked unresolved (Gmail ownership remains confirmed) in §4.3, §6 rule 3 and the §7 diagram; C18 read-only citation split (ADR-003 Gmail only; CLAUDE.md §9.1 Gmail and Calendar); §10 item 1 distinguishes the resolved MVP approvals decision (ADR-021 #4) from remaining document alignment; §11 scope includes ADR-021. Not approved. |
 | 0.3.2 | 2026-12-15 | Owner-requested clarification: §6 rule 3 confirms workspace scope for Gmail connections and their Sync Runs, Source Items and Source Excerpts, and leaves the workspace assignment and isolation of Calendar connections, Calendar Sync Runs and Calendar Source Items unresolved pending Stage 3 (U1); §7 Integration Connection note extended accordingly. Not approved. |
+| 1.0.0 | 2026-12-15 | Approved by the project owner as the M1 Stage 1 domain model: [D] choices approved; [R] recommendations approved as the Stage 1 baseline, revisable by later stages with owner approval, except those tied to an open question; [?] items and U1–U12, U14, U16, U17 remain open. Not yet folded into the governing documents; no Stage 2, M2 or implementation authorized. |

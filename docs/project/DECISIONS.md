@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.11.0  
+**Version:** 1.12.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -356,6 +356,8 @@
 - This ADR selects no technology. ADR-005 to ADR-010 remain Proposed, and ADR-019 is unchanged.
 - This ADR does not approve the domain model, start Stage 2 or M2, or authorize implementation; milestone order remains governed by ADR-011.
 
+**Update (2026-12-15):** The project owner approved `docs/design/DOMAIN_MODEL.md` version 1.0.0 as the M1 Stage 1 domain model. Owner-directed choices are approved; Claude Code's recommendations are approved as the Stage 1 baseline, revisable by later stages with owner approval, except those tied to an open question; unresolved questions remain open. The model is not yet folded into the governing documents. This approval does not pass the M1 exit gate, start Stage 2 or M2, or authorize implementation. The decision and status recorded above are unchanged.
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
@@ -395,3 +397,4 @@ For every material decision change:
 | 1.9.0 | 2026-12-15 | ADR-018: added an update note referencing ADR-019 and ADR-020 (no change to its decision or status) |
 | 1.10.0 | 2026-12-15 | Added ADR-021 (Stage 1 domain-model decisions) |
 | 1.11.0 | 2026-12-15 | ADR-015: resolution note added to open point (a), resolved for the MVP by ADR-021 #4 (no change to its decision or status); ADR-021: Calendar read-only citation corrected from ADR-003 to CLAUDE.md §9.1, AUTHORITY_ENVELOPE §4 and PROJECT_BRIEF §10 |
+| 1.12.0 | 2026-12-15 | ADR-021: added an update note recording the owner's approval of the Stage 1 domain model (no change to its decision or status) |
