@@ -1,0 +1,236 @@
+# =====================================================================
+# LoopCloser AI — .gitignore
+# Purpose: keep secrets, credentials, local environments, caches and
+# build outputs out of version control. See docs/project/SECURITY.md.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Environment files and secrets
+#    Real credentials must never be committed. Only placeholder
+#    templates (.env.example) are allowed (CLAUDE.md §13).
+# ---------------------------------------------------------------------
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+.envrc
+.secrets/
+secrets/
+*.secret
+*.secrets
+secrets.*
+!secrets.example.*
+
+# ---------------------------------------------------------------------
+# 2. Credentials, OAuth tokens and service-account files
+#    (Google OAuth client secrets, refresh tokens, cloud keys)
+# ---------------------------------------------------------------------
+credentials.json
+credentials*.json
+client_secret*.json
+client_secrets*.json
+token.json
+token*.json
+tokens/
+*.token
+oauth*.json
+service-account*.json
+*-service-account.json
+*serviceaccount*.json
+gcloud/
+.gcloud/
+application_default_credentials.json
+.aws/
+.azure/
+.netrc
+.npmrc
+.pypirc
+.docker/config.json
+*.credentials
+auth.json
+
+# ---------------------------------------------------------------------
+# 3. Private keys and certificates
+# ---------------------------------------------------------------------
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+*.csr
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+*.ppk
+*.gpg
+*.asc
+.ssh/
+
+# ---------------------------------------------------------------------
+# 4. Python: virtual environments, caches, packaging
+# ---------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+.python-version.local
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+# Note: generic names such as lib/ and var/ are deliberately NOT ignored,
+# because source folders (e.g. Next.js src/lib/) commonly use them.
+build/
+dist/
+.eggs/
+sdist/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-log.txt
+pip-delete-this-directory.txt
+.pdm-build/
+.pdm-python
+__pypackages__/
+
+# Python tooling caches and test/coverage output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.pyre/
+.dmypy.json
+dmypy.json
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+htmlcov/
+.cache/
+nosetests.xml
+junit*.xml
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------
+# 5. Node.js / Next.js / TypeScript
+# ---------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.next/
+out/
+.turbo/
+.vercel/
+.netlify/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+.stylelintcache
+coverage/
+
+# Browser / end-to-end test artifacts
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# ---------------------------------------------------------------------
+# 6. Databases, dumps and local data
+#    Never commit real data, backups or database dumps.
+# ---------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.dump
+*.sql.gz
+*.bak
+*.backup
+backups/
+pgdata/
+postgres-data/
+.postgres/
+data/local/
+
+# ---------------------------------------------------------------------
+# 7. Logs and runtime files
+#    Logs may contain personal data or tokens (SECURITY.md §7).
+# ---------------------------------------------------------------------
+logs/
+*.log
+*.pid
+*.seed
+*.pid.lock
+tmp/
+temp/
+*.tmp
+
+# ---------------------------------------------------------------------
+# 8. Infrastructure / deployment state (may contain secrets)
+# ---------------------------------------------------------------------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+docker-compose.override.yml
+.docker-data/
+
+# ---------------------------------------------------------------------
+# 9. Editors, IDEs and operating-system files
+# ---------------------------------------------------------------------
+.vscode/*
+!.vscode/settings.json.example
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------------
+# 10. AI tooling local state (personal settings, not project config)
+# ---------------------------------------------------------------------
+.claude/settings.local.json
+.claude.json
+CLAUDE.local.md
+.mcp.local.json
+
+# ---------------------------------------------------------------------
+# 11. Archives (avoid committing bundled copies or exported data)
+# ---------------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
