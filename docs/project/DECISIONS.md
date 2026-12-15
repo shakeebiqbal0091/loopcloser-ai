@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.9.0  
+**Version:** 1.11.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -167,6 +167,7 @@
 
 **Open design points for M1** (not decided by this ADR):
 - (a) Whether the `approvals` entity in DATABASE_DESIGN, ARCHITECTURE and PROJECT_BRIEF should be deferred or retained in the M1 schema.
+  - *Resolution note (2026-12-15):* resolved for the MVP by ADR-021 #4. The `approvals` entity and the external-action approval workflow are excluded from the MVP domain model. The ordinary human review checkpoints remain (Decision 3 above). The remaining work is to align the affected governing documents (PROJECT_BRIEF, DATABASE_DESIGN, ARCHITECTURE, REVIEW_CONTRACT) when the approved M1 design is folded into them, with owner approval. This ADR's decision and status are unchanged.
 - (b) Confirm that MVP tools use appropriate human-review restrictions and do not misuse external-action approval error codes.
 
 ## ADR-016 — Rename follow-up preparation tool to `prepare_followup_text`
@@ -328,6 +329,33 @@
 - (c) How date-only deadlines sit alongside UTC timestamps.
 - (d) Retention of candidates and synchronization history (open decision #4).
 
+## ADR-021 — Stage 1 Domain-Model Decisions
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Context:** During M1 Stage 1 (domain model), the owner directed several design choices while reviewing the draft `docs/design/DOMAIN_MODEL.md`. Most are modelling details that remain in that draft. The five decisions below are recorded together, in one ADR, because they materially affect authority, workspace isolation or integration scope (ADR-018 #2). Minor modelling details are not promoted into separate ADRs.  
+**Decision:**
+1. **Calendar's limited role.** Calendar events must never create commitment candidates. They may provide context for existing commitments, and a Calendar event may be attached to an existing commitment as potential completion evidence. The existence, occurrence or completion of a Calendar event does not prove that a commitment was completed; only an authorized human may confirm completion (ADR-014).
+2. **Candidate and commitment separation.** Commitment Candidates are distinct from confirmed Commitments. A candidate is not a commitment and has no lifecycle status.
+3. **Review model.** A shared review queue is used for human checkpoints, and each review type keeps its own permitted outcomes. Completion Decision is a type of Review Decision, not a separate decision record. Only an authorized human's confirmation produces `completed` (ADR-014).
+4. **No approvals entity in the MVP.** The external-action approvals entity and approval workflow are excluded from the MVP domain model and remain deferred under ADR-015. Ordinary human review checkpoints remain: commitment review, completion confirmation (ADR-014) and workspace transfer review (ADR-013).
+5. **Workspace-specific Person records.** Personal and Professional workspaces maintain separate Person records, including separate self-Person records for the same User. Person records must not be linked across workspaces.
+
+**Reason:** Records the owner-directed Stage 1 decisions that affect authority, isolation or integration scope in one place (domain-model question U13), consistent with ADR-018 #2, without creating an ADR for every modelling detail.  
+**Not decided by this ADR:**
+- The domain model as a whole. `docs/design/DOMAIN_MODEL.md` remains a draft until the owner approves it (Roadmap M1 exit gate).
+- Minor modelling details, which remain documented in the domain-model draft: the priority scale, follow-up proposal states, report snapshots, self-Person mechanics and decision supersession mechanics.
+- Database schema, entity names, fields and migrations (ADR-020 #2).
+- Calendar connection ownership, isolation and transfer rules (ADR-013 (d), (e)), and transfer mechanics (ADR-013 (a)–(c), (f)).
+- Lifecycle transition rules, which are designed in M1 Stage 2.
+
+**Consequences:**
+- Answers ADR-015 open point (a) for the MVP: the `approvals` entity is not part of the MVP domain model. PROJECT_BRIEF, DATABASE_DESIGN, ARCHITECTURE and REVIEW_CONTRACT still mention approvals; they are updated only when the approved M1 design is folded into the governing documents, with owner approval.
+- Calendar remains read-only (CLAUDE.md §9.1; AUTHORITY_ENVELOPE §4; PROJECT_BRIEF §10). ADR-003 covers Gmail only. Decision 1 adds no Calendar capability.
+- ADR-017 is unchanged: Completion Verification only recommends, and the single Worker identity cannot make a Review Decision.
+- ADR-020 requirements for candidates (#2) and human review decisions (#3) are met by design; ADR-020 #2 still applies, so no schema is finalized.
+- This ADR selects no technology. ADR-005 to ADR-010 remain Proposed, and ADR-019 is unchanged.
+- This ADR does not approve the domain model, start Stage 2 or M2, or authorize implementation; milestone order remains governed by ADR-011.
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
@@ -365,3 +393,5 @@ For every material decision change:
 | 1.7.0 | 2026-12-15 | Added ADR-018 (deferred decisions resolved before their dependent milestone); open decision #4 scope expanded to match DATABASE_DESIGN §7 and SECURITY §7; #10 wording aligned with ADR-016 |
 | 1.8.0 | 2026-12-15 | Added ADR-019 (approved runtime baseline; exact versions verified in M1) and ADR-020 (data-model additions approved as M1 design requirements) |
 | 1.9.0 | 2026-12-15 | ADR-018: added an update note referencing ADR-019 and ADR-020 (no change to its decision or status) |
+| 1.10.0 | 2026-12-15 | Added ADR-021 (Stage 1 domain-model decisions) |
+| 1.11.0 | 2026-12-15 | ADR-015: resolution note added to open point (a), resolved for the MVP by ADR-021 #4 (no change to its decision or status); ADR-021: Calendar read-only citation corrected from ADR-003 to CLAUDE.md §9.1, AUTHORITY_ENVELOPE §4 and PROJECT_BRIEF §10 |
