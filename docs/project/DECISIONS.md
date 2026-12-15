@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -233,18 +233,50 @@
 - (g) Scheduler triggering and authentication of the Worker.
 - (h) Whether `worker_runs` is recorded per capability or at orchestrator level.
 
+## ADR-018 — Deferred decisions are resolved before their dependent milestone
+
+**Status:** Principle confirmed by project owner (2026-12-15). The milestone mappings in Decision 3 marked "Proposed" are not yet approved.  
+**Decision:**
+1. **Approved principle:** every deferred decision must be resolved before the milestone that depends on it. Decisions should not be made prematurely; resolve them when the relevant milestone provides sufficient technical context.
+2. **Recording:** each resolved decision is recorded in `DECISIONS.md`. Where a decision materially affects architecture, security or authority, a separate ADR is proposed for owner approval before the dependent milestone starts.
+3. **Milestone mapping.** "Documented" means existing project documentation already supports the dependency. "Proposed" means it is a proposal that becomes binding only after owner approval.
+
+| Deferred decision | Resolve | Basis | Status |
+|---|---|---|---|
+| Authentication provider (#1) | Before M2 | Roadmap M1 requires authentication design; M2 implements authentication | Documented |
+| | During M1 | Fits the M1 authentication and service-identity design | Proposed |
+| OAuth scopes (#3) | Before M6 | CLAUDE.md §11 ("Before implementation… Confirm the minimum required OAuth scopes"); Roadmap M6 | Documented |
+| Data retention policy (#4) | Before production (M8) | DATABASE_DESIGN §7; SECURITY §7 | Documented |
+| | Before M6 | M6 is the first milestone that stores real personal source content | Proposed |
+| Hosting provider and deployment region (#5) | Before M8 | Roadmap M8 "Cloud deployment"; CLAUDE.md §19 | Documented |
+| | Local or container deployment may be used before M8, including for the M3 independent deployment setup | Avoids choosing a host prematurely | Proposed |
+| Notification channel (#6) | Before M7 | Roadmap M7 (reminder records; the exit gate covers notifications) | Proposed |
+| MCP SDK and protocol version (#7) | Before M3 | MCP_SERVER_REQUIREMENTS §2 (versions "must be pinned and recorded"); CLAUDE.md §10.1 | Documented |
+| Model selection and cost limits (#8) | Before M4 | Roadmap M4 (LLM provider abstraction, extraction pipeline); CLAUDE.md §19 | Proposed |
+
+**Reason:** Records the approved approach for Phase 0 Question 9. Early decisions would rest on too little information; late decisions would block milestones.  
+**Consequences:**
+- Before requesting approval to start a milestone, Claude Code lists the deferred decisions that milestone depends on and proposes a resolution for each unresolved one.
+- No answer to a deferred decision is assumed or invented (CLAUDE.md §21).
+- This ADR selects no technology. Groq (ADR-008), APScheduler (ADR-009) and every other proposed technology keep their current status.
+- This ADR does not start M1 or authorize implementation.
+
+**Not covered by this ADR:**
+- Open decisions #2 (single-user or invited members), #9 (scheduler process) and #10 (exporting follow-up text).
+- Phase 0 data-model additions and runtime choices, which remain open.
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
 2. Whether the first release is single-user only or includes invited workspace members.
 3. Exact Gmail and Calendar OAuth scopes after reviewing current provider requirements.
-4. Source excerpt retention and user deletion policy.
+4. Data retention and deletion policy: source metadata, source excerpts, audit records, legal and contractual exceptions, backups, deletion propagation, and relevant model-provider data handling (DATABASE_DESIGN §7; SECURITY §7).
 5. Hosting provider and region.
 6. Notification channel for reminders.
 7. Exact MCP SDK and protocol version to pin.
 8. Model selection, cost limits and provider data-retention review.
 9. Whether the scheduler is one dedicated process or a managed job service.
-10. Whether follow-up drafts should be exportable as plain text in MVP.
+10. Whether prepared follow-up text should be exportable as plain text in MVP (ADR-016; formerly "follow-up drafts").
 
 ## Change procedure
 
@@ -267,3 +299,4 @@ For every material decision change:
 | 1.4.0 | 2026-12-14 | Added ADR-014 (commitment completion authority) |
 | 1.5.0 | 2026-12-15 | Added ADR-015 (approval tools deferred from MVP) and ADR-016 (`prepare_followup_text`) |
 | 1.6.0 | 2026-12-15 | Added ADR-017 (one AI Worker orchestrator with four modular capabilities) |
+| 1.7.0 | 2026-12-15 | Added ADR-018 (deferred decisions resolved before their dependent milestone); open decision #4 scope expanded to match DATABASE_DESIGN §7 and SECURITY §7; #10 wording aligned with ADR-016 |

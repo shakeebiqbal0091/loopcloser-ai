@@ -1,0 +1,269 @@
+# Architecture Decision Log — LoopCloser AI
+
+**Document ID:** LCA-DOC-009  
+**Version:** 1.6.0  
+**Status:** Proposed decisions for review
+
+## ADR-001 — Personal and Professional scope
+
+**Status:** Confirmed by project owner  
+**Decision:** Support both Personal and Professional workspaces from the initial design.  
+**Reason:** One Worker should serve real personal and professional workflows.  
+**Consequences:** Workspace isolation is a foundational requirement, not a later enhancement.
+
+## ADR-002 — Modular application architecture
+
+**Status:** Confirmed by project owner  
+**Decision:** Use a modular application with an independently deployable MCP server, not a full microservices estate.  
+**Reason:** Preserve clear boundaries while limiting operational complexity.  
+**Consequences:** Domain modules remain independently testable; MCP has its own process and deployment boundary.
+
+## ADR-003 — Gmail read-only for MVP
+
+**Status:** Confirmed by project owner  
+**Decision:** Gmail access is read-only. Follow-up text is prepared inside LoopCloser.  
+**Reason:** Minimize OAuth permissions and avoid external side effects in the first release.  
+**Consequences:** No Gmail draft creation, sending, marking read, labels, archive or delete operations in MVP.
+
+## ADR-004 — Cloud deployment with local development
+
+**Status:** Confirmed by project owner  
+**Decision:** Deploy services to the cloud while supporting local development.  
+**Reason:** The Worker and MCP server should be usable independently and capable of proactive operation.  
+**Consequences:** Separate environments, secret management, TLS and deployment runbooks are required.
+
+## ADR-005 — PostgreSQL as operational source of truth
+
+**Status:** Proposed  
+**Decision:** Use PostgreSQL for commitments, sources, evidence, versions, approvals, jobs and audit records.  
+**Reason:** Relational integrity, transactions and queryability are important for operational records.  
+**Consequences:** Do not make vector memory the only store for commitments.
+
+## ADR-006 — MCP server is independently deployable
+
+**Status:** Proposed  
+**Decision:** Build `loopcloser-mcp` as a separate MCP service with tools, resources and prompts.  
+**Reason:** It should be reusable by the Worker and other authorized MCP clients.  
+**Consequences:** Independent authentication, authorization, schemas, tests and documentation are required.
+
+## ADR-007 — Human approval for external side effects
+
+**Status:** Proposed  
+**Decision:** External writes require explicit, action-specific approval and a fresh server-side policy check.  
+**Reason:** Prevent model-generated intent from becoming unauthorized action.  
+**Consequences:** MVP has no Gmail or Calendar writes.
+
+## ADR-008 — Groq behind a provider abstraction
+
+**Status:** Proposed  
+**Decision:** Use Groq initially, with an abstraction around model calls.  
+**Reason:** Keep provider choice replaceable and isolate provider-specific code.  
+**Consequences:** Model output must be schema-validated and cannot enforce security policy.
+
+## ADR-009 — APScheduler initially
+
+**Status:** Proposed  
+**Decision:** Use APScheduler for initial scheduled workflows, with durable job state and idempotency in PostgreSQL.  
+**Reason:** Keep the first release understandable. Reassess if distributed scheduling or throughput requirements exceed this design.  
+**Consequences:** Do not rely on in-memory schedules as the only source of truth.
+
+## ADR-010 — No mandatory vector database in MVP
+
+**Status:** Proposed  
+**Decision:** Start with relational and text search; add vector retrieval only if evaluation demonstrates a need.  
+**Reason:** Avoid unnecessary infrastructure and complexity.  
+**Consequences:** Memory retrieval requirements must be evaluated against real queries.
+
+## ADR-011 — Milestone order and single source of truth
+
+**Status:** Confirmed by project owner (2026-12-14)  
+**Decision:** `DEVELOPMENT_ROADMAP.md` is the single authoritative milestone order: M0 Project Foundation, M1 System Design, M2 Backend and Database Foundation, M3 Independent MCP Server, M4 AI Worker, M5 Frontend Dashboard, M6 Gmail and Calendar Read-only Integrations, M7 Monitoring and Automation, M8 Production and Cloud Deployment. `CLAUDE.md` summarizes this order and defers to the roadmap.  
+**Reason:** Roadmap v1.0.0 and `CLAUDE.md` v1.0.0 gave conflicting orders; the old roadmap built the MCP server before the database it depends on; a design milestone is needed before coding.  
+**Consequences:** Application coding starts only after M1 approval. Shared domain logic is built in M2 and reused by the MCP server rather than duplicated. Integrations follow the dashboard so review workflows exist before real source data arrives.  
+**Superseded:** Roadmap v1.0.0 milestone order and `CLAUDE.md` v1.0.0 §15 phases (archived in `history/v1.0.0/`).
+
+## ADR-012 — Documentation set approved as the working design baseline for M1
+
+**Status:** Confirmed by project owner (2026-12-14)  
+**Decision:** The documentation set — the ten project documents in `docs/project/` (`README.md`, `PROJECT_BRIEF.md`, `AUTHORITY_ENVELOPE.md`, `REVIEW_CONTRACT.md`, `MCP_SERVER_REQUIREMENTS.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `SECURITY.md`, `DEVELOPMENT_ROADMAP.md`, `DECISIONS.md`) and the root `CLAUDE.md` — is approved as the working design baseline and starting point for M1 — System Design.  
+**Scope and limits:**
+- The documents are the starting point for M1 design work; M1 designs must be consistent with them.
+- This approval does not approve every proposed technology, architecture choice or implementation detail described in the documents.
+- ADR-001, ADR-002, ADR-003, ADR-004 and ADR-011 retain their existing Confirmed status.
+- ADR-005, ADR-006, ADR-007, ADR-008, ADR-009 and ADR-010 remain Proposed. Each requires individual owner approval before it is treated as confirmed.
+- Any departure from the approved documentation baseline requires owner approval and a recorded decision in this log.
+
+**Reason:** M1 needs an agreed starting point, while individual technology and architecture choices still require separate review.  
+**Consequences:** M1 may use Proposed decisions as working assumptions only, and must identify every design element that depends on a Proposed decision. This ADR does not authorize starting M1; M1 begins only after explicit owner authorization (ADR-011).
+
+## ADR-013 — Gmail connection workspace ownership and cross-workspace transfer
+
+**Status:** Confirmed by project owner (2026-12-14)  
+**Decision:**
+1. Every Gmail connection belongs to exactly one workspace: Personal or Professional.
+2. A connection cannot silently provide data to both workspaces.
+3. Imported emails and extracted commitments remain within their assigned workspace.
+4. The AI Worker may flag an email or commitment as potentially misclassified, based only on information available within its current workspace.
+5. The Worker may propose a transfer to the other workspace, but must not perform it automatically.
+6. A transfer requires explicit human review and approval.
+7. The review shows the original email or source evidence, the proposed destination, and the relevant extracted commitment information.
+8. Approved transfers preserve source provenance and create an auditable transfer record.
+9. The Worker must not inspect the destination workspace to make classification or transfer decisions.
+10. A rejected proposal leaves the original record and its workspace ownership unchanged.
+
+**Reason:** Resolves Phase 0 conflict C3 between workspace suggestion (PROJECT_BRIEF FR-04, REVIEW_CONTRACT §4) and strict workspace isolation (AUTHORITY_ENVELOPE §5).  
+**Consequences:** Transfer is a human-approved operation, not a Worker capability. Workspace isolation remains strict for the Worker. Transfer mechanics are designed in M1.  
+**Open design points for M1** (not decided by this ADR):
+- (a) Move versus copy-with-provenance, and what remains in the origin workspace.
+- (b) How the source record is represented in the destination workspace.
+- (c) Duplicate checking in the destination after approval, performed by trusted domain logic, never by the Worker.
+- (d) Whether the same Google account may be connected separately to each workspace.
+- (e) Whether these rules also apply to Calendar connections.
+- (f) Where transfer proposals are stored, without adding a new lifecycle status.
+
+## ADR-014 — Commitment completion authority
+
+**Status:** Confirmed by project owner (2026-12-14)  
+**Decision:**
+1. Only an authorized human user may explicitly mark a commitment as `completed` in the MVP.
+2. The AI Worker must never independently set a commitment to `completed`.
+3. The Worker may identify possible completion evidence from connected sources and associate it with a commitment.
+4. The Worker may recommend completion and explain the supporting evidence, but the recommendation does not change the commitment's status.
+5. A human must review and explicitly confirm completion before the status changes.
+6. Rejected or insufficient evidence leaves the commitment's existing status unchanged.
+7. Evidence discovery, evidence assessment and the human completion decision are separately auditable.
+8. A message saying work is complete is not automatically proof that the commitment has been fulfilled.
+9. Deterministic verification may be considered in a later milestone, but it must not silently grant the Worker authority to mark commitments completed.
+
+**Reason:** Resolves Phase 0 conflict C5. AUTHORITY_ENVELOPE §4 allowed internal status updates at A1 without excluding `completed`, and several documents allowed completion on "user confirmation or evidence".  
+**Consequences:**
+- `completed` is a human-only transition in the MVP.
+- It is enforced server-side in the shared domain logic used by both the API and the MCP server, not by prompts.
+- Completion recommendations never act as a status.
+
+**Open design points for M1** (not decided by this ADR):
+- (a) Where completion recommendations are stored, without adding a new lifecycle status.
+- (b) How the MCP `change_commitment_status` tool rejects `completed` when the caller is the Worker or a service identity.
+- (c) The audit event types for evidence discovery, evidence assessment and the human decision.
+
+## ADR-015 — Defer external-action approval tools from the MVP
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. `request_action_approval` and `get_approval_status` are deferred from the MVP and must not be exposed by the MCP server.
+2. The MVP has no external-action approval workflow.
+3. This does not remove or weaken human review requirements for:
+   - commitment capture and review;
+   - completion evidence and human completion confirmation (ADR-014);
+   - cross-workspace transfer proposals (ADR-013);
+   - any other human checkpoint in the approved contracts.
+4. These tools are reconsidered only when a later milestone introduces an external action that genuinely requires them.
+
+**Reason:** The MVP has no external actions requiring approval (ADR-003; AUTHORITY_ENVELOPE §4). Keeping these tools would add unused approval infrastructure. Resolves the first part of Phase 0 conflict C6.  
+**Consequences:**
+- `execute_approved_action` remains future and disabled.
+- ADR-007 remains Proposed and governs future external actions.
+- Approval-specific tests and security gates apply only when external-action approvals exist.
+
+**Open design points for M1** (not decided by this ADR):
+- (a) Whether the `approvals` entity in DATABASE_DESIGN, ARCHITECTURE and PROJECT_BRIEF should be deferred or retained in the M1 schema.
+- (b) Confirm that MVP tools use appropriate human-review restrictions and do not misuse external-action approval error codes.
+
+## ADR-016 — Rename follow-up preparation tool to `prepare_followup_text`
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. `create_followup_draft` is renamed `prepare_followup_text`.
+2. The MVP tool may:
+   - prepare suggested follow-up text;
+   - include relevant commitment context and source references;
+   - return the prepared text to the caller for human review;
+   - store a preparation record internally if the approved data design supports it.
+3. The MVP tool must not:
+   - create an actual Gmail draft;
+   - send an email;
+   - modify Gmail or Calendar;
+   - claim that a message has been drafted or sent externally.
+4. A human may review and copy the prepared text manually.
+5. Authority level: A2.
+
+**Reason:** "Draft" could be confused with a real Gmail draft, which ADR-003 excludes. Resolves the second part of Phase 0 conflict C6.  
+**Consequences:**
+- Prepared text inside LoopCloser remains distinct from a Gmail draft.
+- The tool matches the existing AUTHORITY_ENVELOPE §4 row "Prepare follow-up text inside LoopCloser" (A2).
+- Open decision #10 is narrowed: manual copying is permitted; whether an export feature is offered remains open.
+
+**Open design point for M1** (not decided by this ADR):
+- (a) Whether and how preparation records are stored.
+
+## ADR-017 — One AI Worker Orchestrator with Four Modular Capabilities
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. The MVP uses one logical AI Worker identity and one orchestrator, not independently deployed Workers.
+2. The orchestrator coordinates four modular capabilities:
+   - **Commitment Capture** — identifies and extracts commitments from connected sources.
+   - **Commitment Monitoring** — monitors deadlines, changes and outstanding commitments.
+   - **Follow-up Preparation** — prepares suggested follow-up text for human review.
+   - **Completion Verification** — discovers possible completion evidence and recommends a decision for human confirmation.
+3. The capabilities:
+   - are independently testable;
+   - are not separate AI Workers;
+   - do not have separate Worker identities;
+   - do not have independent schedulers;
+   - do not have separate deployment lifecycles in the MVP;
+   - operate through shared domain services and approved contracts;
+   - are coordinated by the single orchestrator.
+4. Future separation into independently deployed Workers requires a documented ADR supported by actual workload, scaling or architectural needs.
+
+**Reason:** A single orchestrator keeps the first release understandable and limits operational complexity, consistent with ADR-002, ARCHITECTURE §10 and PROJECT_BRIEF §6. Resolves Phase 0 conflict C7: ARCHITECTURE §7 showed four separate Worker packages while other documents require a single orchestrator.  
+**Consequences:**
+- Modular capabilities are code modules inside one Worker; they are not separately deployed Workers.
+- Existing rules apply unchanged to every capability: workspace isolation; completion requires human confirmation and Completion Verification only recommends (ADR-014); workspace transfers require human review (ADR-013); Follow-up Preparation produces internal text only (ADR-016); approval tools remain deferred (ADR-015).
+- The Worker reaches the MCP server through a real MCP client connection, and the MCP server remains usable by other compatible MCP clients.
+- This ADR does not authorize implementation or start M1; milestone order remains governed by ADR-011.
+
+**Open design points for M1** (not decided by this ADR):
+- (a) Reporting responsibility, and whether reporting is a capability or a shared service.
+- (b) Ownership of source normalization.
+- (c) Ownership of duplicate-candidate analysis.
+- (d) Ownership of context retrieval.
+- (e) Ownership of workspace-misclassification detection.
+- (f) Orchestrator deployment location.
+- (g) Scheduler triggering and authentication of the Worker.
+- (h) Whether `worker_runs` is recorded per capability or at orchestrator level.
+
+## Open decisions before implementation
+
+1. Exact authentication provider and account model.
+2. Whether the first release is single-user only or includes invited workspace members.
+3. Exact Gmail and Calendar OAuth scopes after reviewing current provider requirements.
+4. Source excerpt retention and user deletion policy.
+5. Hosting provider and region.
+6. Notification channel for reminders.
+7. Exact MCP SDK and protocol version to pin.
+8. Model selection, cost limits and provider data-retention review.
+9. Whether the scheduler is one dedicated process or a managed job service.
+10. Whether follow-up drafts should be exportable as plain text in MVP.
+
+## Change procedure
+
+For every material decision change:
+1. Create a proposed ADR update.
+2. Explain alternatives and consequences.
+3. Obtain owner approval.
+4. Increment the document version.
+5. Preserve the previous decision history.
+6. Update dependent contracts and tests.
+
+## Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-12-14 | Original baseline (archived in `history/v1.0.0/`) |
+| 1.1.0 | 2026-12-14 | Added ADR-011 (milestone order) |
+| 1.2.0 | 2026-12-14 | Added ADR-012 (working design baseline for M1) |
+| 1.3.0 | 2026-12-14 | Added ADR-013 (Gmail connection workspace ownership and cross-workspace transfer) |
+| 1.4.0 | 2026-12-14 | Added ADR-014 (commitment completion authority) |
+| 1.5.0 | 2026-12-15 | Added ADR-015 (approval tools deferred from MVP) and ADR-016 (`prepare_followup_text`) |
+| 1.6.0 | 2026-12-15 | Added ADR-017 (one AI Worker orchestrator with four modular capabilities) |

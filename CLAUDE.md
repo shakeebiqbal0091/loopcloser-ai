@@ -2,7 +2,7 @@
 
 **Project:** LoopCloser AI  
 **Document Type:** Project-Wide Development Instructions  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** Governing Instructions — Documentation Review  
 **Primary Development Tool:** Claude Code  
 **Project Owner:** User  
@@ -952,7 +952,7 @@ The project owner wants to use Claude Pro and Claude Code to implement the proje
 
 The architecture and implementation plan must be reviewed before coding begins.
 
-Some decisions remain open and must be tracked in `DECISIONS.md`, including the exact cloud hosting provider, authentication provider, final OAuth scopes, and data retention policy.
+Some decisions remain open and must be tracked in `DECISIONS.md`, including the authentication provider, cloud hosting provider and deployment region, final OAuth scopes, data retention policy, notification channel, MCP SDK and protocol version, and model selection and cost limits. Each must be resolved before the milestone that depends on it (ADR-018).
 
 Do not invent approved answers for unresolved decisions.
 
@@ -997,3 +997,4 @@ Follow the approved documentation, implement one milestone at a time, and never 
 | 1.0.0 | 2026-12-14 | Original baseline (archived in `docs/project/history/v1.0.0/`) |
 | 1.1.0 | 2026-12-14 | §4.1 rule 8, §15, §21 and §22 updated: milestone order now defers to `DEVELOPMENT_ROADMAP.md` (ADR-011) |
 | 1.2.0 | 2026-12-14 | §7.4 and §8.1 item 11 aligned with completion authority (ADR-014) |
+| 1.3.0 | 2026-12-15 | §21 lists all seven deferred decisions (ADR-018) |

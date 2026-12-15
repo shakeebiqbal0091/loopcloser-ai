@@ -1,0 +1,198 @@
+# Development Roadmap — LoopCloser AI
+
+**Document ID:** LCA-DOC-008  
+**Version:** 1.3.0  
+**Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
+**Current milestone:** M1 — System Design (not started; awaiting authorization)
+
+## 1. Delivery approach
+
+Build in small, testable milestones. Each milestone has an evidence-based completion gate. Do not start the next milestone merely because files or screens exist.
+
+This document is the single authoritative source for milestone order. `CLAUDE.md` contains only a summary; if the two ever differ, this document governs. No milestone may be skipped, and no milestone starts without explicit owner approval.
+
+## 2. Milestones
+
+### M0 — Project Foundation (completed)
+Delivered:
+- Documentation review and Phase 0 review report.
+- Dedicated Git repository and `.gitignore`.
+
+Open questions 3–10 from the Phase 0 review are carried forward; each must be resolved before the milestone that depends on it.
+
+### M1 — System Design (design only; no application code)
+Deliverables:
+- Detailed domain model.
+- Commitment state-transition specification.
+- Database schema and migration plan.
+- Workspace isolation design.
+- Shared domain-logic design (single home for business rules used by both API and MCP server).
+- Authentication, authorization and service-identity design (API, MCP server, Worker, scheduler).
+- API contracts.
+- MCP tool, resource and prompt contracts.
+- Idempotency and outbox design.
+- Repository directory structure.
+
+Exit gate: Owner reviews and approves the design. Application coding must not begin before M1 approval.
+
+### M2 — Backend and Database Foundation
+Deliverables:
+- Project scaffolding per the approved structure.
+- PostgreSQL (local development) and migrations.
+- Shared domain-logic package (lifecycle, validation, permission decisions).
+- FastAPI domain API.
+- Authentication and authorization.
+- Server-side workspace isolation.
+- Versioned commitment updates.
+- Source/evidence records.
+- Audit events.
+- Backup/restore procedure.
+
+Exit gate: Isolation, state transition, versioning and recovery tests pass.
+
+### M3 — Independent MCP Server
+Deliverables:
+- Server skeleton, configuration and independent deployment setup.
+- Authentication and authorization.
+- Initial tools, resources and prompts built on the M2 shared domain logic (no duplicated business rules).
+- Pydantic schemas.
+- Error model and audit integration.
+- Inspector and automated protocol tests.
+
+Exit gate: Independent MCP client connects; unauthorized access and invalid operations are rejected; the server runs without the dashboard or API process.
+
+### M4 — AI Worker
+Deliverables:
+- MCP client connection and discovery (through a real MCP client connection).
+- Commitment extraction pipeline.
+- Classification and review routing.
+- Provider abstraction for LLM.
+- Persistent application memory.
+- Structured Worker run history.
+
+Exit gate: Seeded test sources produce traceable candidates through the MCP server with no unsupported facts.
+
+### M5 — Frontend Dashboard
+Deliverables:
+- Authentication UI.
+- Workspace switcher.
+- Commitment inbox and detail.
+- Human review queue.
+- Evidence and history views.
+- Manual commitment management.
+- User preferences.
+
+Exit gate: A user can complete the core review and commitment-management workflow without developer tools.
+
+### M6 — Gmail and Calendar Read-only Integrations
+Deliverables:
+- Gmail OAuth read-only connection.
+- Calendar read-only connection.
+- Source synchronization.
+- Provider ID deduplication.
+- Disconnect/revocation handling.
+- Integration status view in the dashboard.
+
+Exit gate: No mailbox or calendar modification occurs in integration tests.
+
+### M7 — Monitoring and Automation
+Deliverables:
+- Scheduler process.
+- Deadline monitoring.
+- Daily and weekly summaries, with a reports view in the dashboard.
+- Reminder records.
+- Follow-up preparation.
+- Completion-verification support.
+- Retry, idempotency and failed-job handling.
+- All automation respects the Authority Envelope and approval requirements.
+
+Exit gate: Jobs survive restart, do not duplicate records or notifications, and never perform an unapproved action.
+
+### M8 — Production and Cloud Deployment
+Deliverables:
+- Cloud deployment.
+- TLS, secret management and environment separation.
+- Monitoring and alerting.
+- Security review.
+- Backup/restore evidence.
+- End-to-end test report.
+- User documentation.
+
+Exit gate: Security and operational acceptance criteria pass.
+
+## 3. Test strategy
+
+### Unit tests
+- Extraction parsing and normalization.
+- Deadline resolution.
+- Lifecycle transitions.
+- Duplicate keys.
+- Permission decisions.
+- Approval payload hashing (when external-action approvals are introduced; deferred from MVP, ADR-015).
+- Timezone conversions.
+
+### Integration tests
+- PostgreSQL constraints and transactions.
+- MCP tool calls.
+- Gmail/Calendar adapter scopes.
+- Scheduler idempotency.
+- LLM provider failure and timeout behavior.
+
+### Security tests
+- Cross-workspace access.
+- Missing/expired/revoked authentication.
+- Prompt injection.
+- Approval replay (when external-action approvals are introduced; deferred from MVP, ADR-015).
+- Payload mutation after approval (when external-action approvals are introduced; deferred from MVP, ADR-015).
+- Sensitive log redaction.
+- Unauthorized MCP origins.
+
+### End-to-end tests
+- Email → candidate → review → confirmed commitment.
+- Manual commitment → reminder → completion evidence.
+- Calendar context → conflict suggestion.
+- Overdue commitment → report.
+- Disconnect integration → subsequent calls denied.
+
+## 4. MVP acceptance criteria
+
+1. Personal and Professional workspaces exist and are isolated.
+2. Manual commitments can be created and tracked.
+3. Gmail is read-only.
+4. Calendar is read-only.
+5. Source-derived commitments preserve provenance.
+6. Uncertain extraction enters review.
+7. Duplicate ingestion is idempotent.
+8. Commitment changes are versioned.
+9. Completion requires explicit confirmation by an authorized human user; evidence supports but never replaces it (ADR-014).
+10. MCP tools, resources and prompts are independently usable.
+11. MCP authorization is enforced server-side.
+12. Scheduler runs without an active chat session.
+13. Daily and weekly reports are traceable to records.
+14. Follow-up preparation does not send messages.
+15. Backup and restore are demonstrated.
+16. Security acceptance gates pass.
+
+## 5. Release gates
+
+- No production secrets in repository.
+- No broad Gmail write scopes.
+- No external action without approved scope and explicit approval.
+- No cross-workspace data exposure.
+- No critical/high unresolved security issue.
+- No claim of completion without evidence.
+- No unbounded retries for side effects.
+- Documentation and runbooks updated.
+
+## 6. Current status
+
+M0 is completed. M1–M8 are not started. No application code, database or infrastructure exists.
+
+## 7. Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | 2026-12-14 | Original baseline (archived in `history/v1.0.0/`) |
+| 1.1.0 | 2026-12-14 | Milestone order revised (ADR-011) |
+| 1.2.0 | 2026-12-14 | §4 acceptance criterion 9 aligned with completion authority (ADR-014) |
+| 1.3.0 | 2026-12-15 | §3 approval test items qualified as deferred from MVP (ADR-015) |

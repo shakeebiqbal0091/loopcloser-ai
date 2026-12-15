@@ -1,7 +1,7 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
 **Current milestone:** M1 — System Design (not started; awaiting authorization)
 
@@ -18,7 +18,7 @@ Delivered:
 - Documentation review and Phase 0 review report.
 - Dedicated Git repository and `.gitignore`.
 
-Open questions 3–10 from the Phase 0 review are carried forward; each must be resolved before the milestone that depends on it.
+Phase 0 questions on milestone order, baseline status, Gmail workspace ownership, completion authority, approval tools and Worker structure are resolved (ADR-011 to ADR-017). Deferred technical and operational decisions in `DECISIONS.md` are each resolved before the milestone that depends on them (ADR-018). Still open from the Phase 0 review: data-model additions, and runtime choices (Python and Node versions, package manager, ORM and migrations tool, Docker for local PostgreSQL).
 
 ### M1 — System Design (design only; no application code)
 Deliverables:
@@ -196,3 +196,4 @@ M0 is completed. M1–M8 are not started. No application code, database or infra
 | 1.1.0 | 2026-12-14 | Milestone order revised (ADR-011) |
 | 1.2.0 | 2026-12-14 | §4 acceptance criterion 9 aligned with completion authority (ADR-014) |
 | 1.3.0 | 2026-12-15 | §3 approval test items qualified as deferred from MVP (ADR-015) |
+| 1.4.0 | 2026-12-15 | §2 M0 open-questions statement updated (ADR-011 to ADR-018) |
