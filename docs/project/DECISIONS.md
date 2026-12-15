@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.5.0  
+**Version:** 1.6.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -196,6 +196,43 @@
 **Open design point for M1** (not decided by this ADR):
 - (a) Whether and how preparation records are stored.
 
+## ADR-017 — One AI Worker Orchestrator with Four Modular Capabilities
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. The MVP uses one logical AI Worker identity and one orchestrator, not independently deployed Workers.
+2. The orchestrator coordinates four modular capabilities:
+   - **Commitment Capture** — identifies and extracts commitments from connected sources.
+   - **Commitment Monitoring** — monitors deadlines, changes and outstanding commitments.
+   - **Follow-up Preparation** — prepares suggested follow-up text for human review.
+   - **Completion Verification** — discovers possible completion evidence and recommends a decision for human confirmation.
+3. The capabilities:
+   - are independently testable;
+   - are not separate AI Workers;
+   - do not have separate Worker identities;
+   - do not have independent schedulers;
+   - do not have separate deployment lifecycles in the MVP;
+   - operate through shared domain services and approved contracts;
+   - are coordinated by the single orchestrator.
+4. Future separation into independently deployed Workers requires a documented ADR supported by actual workload, scaling or architectural needs.
+
+**Reason:** A single orchestrator keeps the first release understandable and limits operational complexity, consistent with ADR-002, ARCHITECTURE §10 and PROJECT_BRIEF §6. Resolves Phase 0 conflict C7: ARCHITECTURE §7 showed four separate Worker packages while other documents require a single orchestrator.  
+**Consequences:**
+- Modular capabilities are code modules inside one Worker; they are not separately deployed Workers.
+- Existing rules apply unchanged to every capability: workspace isolation; completion requires human confirmation and Completion Verification only recommends (ADR-014); workspace transfers require human review (ADR-013); Follow-up Preparation produces internal text only (ADR-016); approval tools remain deferred (ADR-015).
+- The Worker reaches the MCP server through a real MCP client connection, and the MCP server remains usable by other compatible MCP clients.
+- This ADR does not authorize implementation or start M1; milestone order remains governed by ADR-011.
+
+**Open design points for M1** (not decided by this ADR):
+- (a) Reporting responsibility, and whether reporting is a capability or a shared service.
+- (b) Ownership of source normalization.
+- (c) Ownership of duplicate-candidate analysis.
+- (d) Ownership of context retrieval.
+- (e) Ownership of workspace-misclassification detection.
+- (f) Orchestrator deployment location.
+- (g) Scheduler triggering and authentication of the Worker.
+- (h) Whether `worker_runs` is recorded per capability or at orchestrator level.
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
@@ -229,3 +266,4 @@ For every material decision change:
 | 1.3.0 | 2026-12-14 | Added ADR-013 (Gmail connection workspace ownership and cross-workspace transfer) |
 | 1.4.0 | 2026-12-14 | Added ADR-014 (commitment completion authority) |
 | 1.5.0 | 2026-12-15 | Added ADR-015 (approval tools deferred from MVP) and ADR-016 (`prepare_followup_text`) |
+| 1.6.0 | 2026-12-15 | Added ADR-017 (one AI Worker orchestrator with four modular capabilities) |

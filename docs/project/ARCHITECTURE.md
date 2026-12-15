@@ -1,7 +1,7 @@
 # System Architecture — LoopCloser AI
 
 **Document ID:** LCA-DOC-005  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** Proposed for owner review
 
 ## 1. Confirmed architecture choice
@@ -65,6 +65,10 @@ The MCP server is the reusable tool boundary. The Worker is an MCP client. The s
 - API-level authorization.
 
 ### 3.3 AI Worker
+One AI Worker orchestrator, with one logical Worker identity, coordinates four modular capabilities: Commitment Capture, Commitment Monitoring, Follow-up Preparation and Completion Verification (ADR-017). The capabilities operate through shared domain services and approved contracts. They are independently testable modules, not separate AI Workers, and have no separate Worker identities, independent schedulers or deployment lifecycles in the MVP.
+
+The responsibilities below belong to the Worker as a whole; which capability owns each one is an open M1 design point (ADR-017).
+
 - Source normalization.
 - Commitment extraction.
 - Classification and confidence routing.
@@ -161,11 +165,7 @@ loopcloser-ai/
 ├── apps/
 │   ├── api/
 │   └── dashboard/
-├── workers/
-│   ├── commitment_worker/
-│   ├── monitoring_worker/
-│   ├── followup_worker/
-│   └── reporting_worker/
+├── worker/                 # single AI Worker orchestrator with four modular capabilities (ADR-017)
 ├── mcp-server/
 │   ├── src/
 │   │   ├── tools/
@@ -197,7 +197,7 @@ Cloud deployment with local development:
 - FastAPI deployed as an API service.
 - MCP server deployed independently with its own HTTPS endpoint.
 - PostgreSQL managed or securely hosted.
-- Scheduler deployed as a separate worker process/container.
+- Scheduler deployed as a separate process/container.
 - Secrets stored in the hosting provider's secret manager.
 - TLS for all remote service traffic.
 - Separate development, staging and production environments.
@@ -239,3 +239,4 @@ Pin exact versions during implementation after compatibility review. Avoid relyi
 | 1.0.0 | 2026-12-14 | Original baseline (archived in `history/v1.0.0/`) |
 | 1.1.0 | 2026-12-14 | Flow E step 1 clarified: attaching evidence alone does not complete a commitment (ADR-014) |
 | 1.2.0 | 2026-12-15 | §3.1 approval inbox marked deferred from MVP (ADR-015) |
+| 1.3.0 | 2026-12-15 | §3.3 single AI Worker orchestrator with four modular capabilities; §7 four separate Worker packages replaced by one `worker/` entry; §8 scheduler wording no longer says "worker process" (ADR-017) |
