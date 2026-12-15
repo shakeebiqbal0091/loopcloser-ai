@@ -2,7 +2,7 @@
 
 **Project:** LoopCloser AI  
 **Document Type:** Project-Wide Development Instructions  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Governing Instructions — Documentation Review  
 **Primary Development Tool:** Claude Code  
 **Project Owner:** User  
@@ -329,9 +329,9 @@ Never hardcode API keys or provider credentials.
 
 # 6. Technology and Engineering Rules
 
-Use the approved technology stack unless the project owner approves a change.
+Use the working technology baseline unless the project owner approves a change.
 
-| Area | Approved technology |
+| Area | Working technology baseline (ADR-012) |
 |---|---|
 | Backend | Python + FastAPI |
 | Frontend | Next.js + TypeScript |
@@ -342,8 +342,14 @@ Use the approved technology stack unless the project owner approves a change.
 | Scheduling | APScheduler initially |
 | LLM provider | Groq behind an abstraction |
 | API validation | Pydantic |
-| Database access | A maintainable ORM or approved database layer |
+| Database access | SQLAlchemy ORM with Alembic migrations (ADR-019) |
 | Version control | Git + GitHub |
+| Python runtime | Python 3.12 (ADR-019) |
+| Node.js runtime | Node.js 24 LTS (ADR-019) |
+| Package managers | uv (Python), npm (Node.js) (ADR-019) |
+| Local PostgreSQL | Docker Compose, local development only (ADR-019) |
+
+Exact versions, support windows and compatibility of the runtime baseline are verified during M1 — System Design (ADR-019).
 
 Engineering rules:
 
@@ -998,3 +1004,4 @@ Follow the approved documentation, implement one milestone at a time, and never 
 | 1.1.0 | 2026-12-14 | §4.1 rule 8, §15, §21 and §22 updated: milestone order now defers to `DEVELOPMENT_ROADMAP.md` (ADR-011) |
 | 1.2.0 | 2026-12-14 | §7.4 and §8.1 item 11 aligned with completion authority (ADR-014) |
 | 1.3.0 | 2026-12-15 | §21 lists all seven deferred decisions (ADR-018) |
+| 1.4.0 | 2026-12-15 | §6 approved runtime baseline recorded (ADR-019); table heading relabelled "Working technology baseline (ADR-012)" |

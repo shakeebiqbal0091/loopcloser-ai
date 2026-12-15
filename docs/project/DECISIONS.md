@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.7.0  
+**Version:** 1.8.0  
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -265,6 +265,67 @@
 - Open decisions #2 (single-user or invited members), #9 (scheduler process) and #10 (exporting follow-up text).
 - Phase 0 data-model additions and runtime choices, which remain open.
 
+## ADR-019 — Approved runtime baseline
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. The approved runtime baseline is:
+
+| Area | Approved choice |
+|---|---|
+| Python | Python 3.12 |
+| Node.js | Node.js 24 LTS |
+| Python package manager | uv |
+| Node.js package manager | npm |
+| ORM | SQLAlchemy |
+| Database migrations | Alembic |
+| Local PostgreSQL | Docker Compose |
+
+2. Docker Compose is approved for running PostgreSQL in local development only. It is not a production hosting or deployment decision, which remains open decision #5 (ADR-018).
+3. This ADR approves only the seven items in the table above. It does not confirm PostgreSQL (ADR-005), Groq (ADR-008), APScheduler (ADR-009), FastAPI or Next.js, and their status is unchanged. The runtime choices apply to those technologies if and when they are confirmed.
+4. Exact versions, support windows and compatibility are verified during M1 — System Design, as an M1 deliverable, and recorded before any implementation. Exact versions are then pinned during implementation (ARCHITECTURE §9).
+
+**Reason:** Records the approved answer to Phase 0 Question 10. Replaces "a maintainable ORM or approved database layer" (CLAUDE.md §6) and gives "documented runtime versions" a reference.  
+**Consequences:**
+- No tool installation, configuration, Docker, migration or deployment files are authorized, and M1 does not start.
+- Installing uv, Node.js or Docker on a development machine requires an explanation and owner approval (CLAUDE.md §6 and §16.3).
+- Any change to a baseline choice that the M1 review shows is needed requires owner approval and a new ADR.
+
+**Open design points for M1:**
+- (a) Exact Python 3.12, Node.js 24, uv, SQLAlchemy and Alembic versions.
+- (b) Compatibility with FastAPI, the official MCP Python SDK, APScheduler, Pydantic and Next.js.
+- (c) SQLAlchemy usage style (synchronous or asynchronous) and the PostgreSQL driver.
+- (d) PostgreSQL major version for the local container and how it matches the hosted database.
+- (e) Lockfile and version-pinning policy (uv and npm).
+- (f) Support windows: Python 3.12 receives security fixes only until about October 2028; Node.js 24 is in maintenance LTS until 30 April 2028. Includes a supported way to install Python 3.12 on Windows.
+
+## ADR-020 — Data-model additions approved as M1 design requirements
+
+**Status:** Confirmed by project owner (2026-12-15)  
+**Decision:**
+1. The M1 design must include:
+   1. people and contacts, including responsibility direction: who owes something, and who is waiting for someone else;
+   2. commitment candidates;
+   3. human review decisions;
+   4. follow-up proposals;
+   5. daily and weekly reports;
+   6. notifications and preferences;
+   7. ingestion/synchronization history;
+   8. date-only deadlines.
+2. These are design requirements only. They do not approve a finalized database schema, entity names, fields or migrations, and do not authorize implementation. The finalized schema is an M1 deliverable that requires owner approval (Roadmap M1 exit gate).
+
+**Reason:** Records the approved answer to Phase 0 Question 8. DATABASE_DESIGN §2 does not yet model these needs.  
+**Consequences:**
+- DATABASE_DESIGN.md stays unchanged until the M1 schema design.
+- Existing rules apply to every addition: workspace isolation; follow-up proposals are internal text only (ADR-016); review decisions never let the Worker complete a commitment (ADR-014); transfers require human review (ADR-013); date-only deadlines are not turned into invented times (CLAUDE.md §7.3; REVIEW_CONTRACT).
+- The notification channel remains open decision #6 (ADR-018).
+
+**Open design points for M1:**
+- (a) How each addition relates to existing entities: `reminders` and notifications; `memory_records` and preferences; `approvals` (ADR-015 (a)); follow-up storage (ADR-016 (a)); `worker_runs` (ADR-017 (h)).
+- (b) The exact field or representation of responsibility direction for people and contacts.
+- (c) How date-only deadlines sit alongside UTC timestamps.
+- (d) Retention of candidates and synchronization history (open decision #4).
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
@@ -300,3 +361,4 @@ For every material decision change:
 | 1.5.0 | 2026-12-15 | Added ADR-015 (approval tools deferred from MVP) and ADR-016 (`prepare_followup_text`) |
 | 1.6.0 | 2026-12-15 | Added ADR-017 (one AI Worker orchestrator with four modular capabilities) |
 | 1.7.0 | 2026-12-15 | Added ADR-018 (deferred decisions resolved before their dependent milestone); open decision #4 scope expanded to match DATABASE_DESIGN §7 and SECURITY §7; #10 wording aligned with ADR-016 |
+| 1.8.0 | 2026-12-15 | Added ADR-019 (approved runtime baseline; exact versions verified in M1) and ADR-020 (data-model additions approved as M1 design requirements) |

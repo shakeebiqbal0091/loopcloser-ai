@@ -1,7 +1,7 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
 **Current milestone:** M1 — System Design (not started; awaiting authorization)
 
@@ -18,11 +18,11 @@ Delivered:
 - Documentation review and Phase 0 review report.
 - Dedicated Git repository and `.gitignore`.
 
-Phase 0 questions on milestone order, baseline status, Gmail workspace ownership, completion authority, approval tools and Worker structure are resolved (ADR-011 to ADR-017). Deferred technical and operational decisions in `DECISIONS.md` are each resolved before the milestone that depends on them (ADR-018). Still open from the Phase 0 review: data-model additions, and runtime choices (Python and Node versions, package manager, ORM and migrations tool, Docker for local PostgreSQL).
+Phase 0 questions on milestone order, baseline status, Gmail workspace ownership, completion authority, approval tools and Worker structure are resolved (ADR-011 to ADR-017). Deferred technical and operational decisions in `DECISIONS.md` are each resolved before the milestone that depends on them (ADR-018). The runtime baseline (ADR-019) and the data-model additions required for the M1 design (ADR-020) are approved; exact runtime versions and compatibility, and the finalized schema, are M1 deliverables.
 
 ### M1 — System Design (design only; no application code)
 Deliverables:
-- Detailed domain model.
+- Detailed domain model, including the data-model additions approved as design requirements (ADR-020).
 - Commitment state-transition specification.
 - Database schema and migration plan.
 - Workspace isolation design.
@@ -32,6 +32,7 @@ Deliverables:
 - MCP tool, resource and prompt contracts.
 - Idempotency and outbox design.
 - Repository directory structure.
+- Runtime version, support-window and compatibility verification for the approved baseline (ADR-019).
 
 Exit gate: Owner reviews and approves the design. Application coding must not begin before M1 approval.
 
@@ -197,3 +198,4 @@ M0 is completed. M1–M8 are not started. No application code, database or infra
 | 1.2.0 | 2026-12-14 | §4 acceptance criterion 9 aligned with completion authority (ADR-014) |
 | 1.3.0 | 2026-12-15 | §3 approval test items qualified as deferred from MVP (ADR-015) |
 | 1.4.0 | 2026-12-15 | §2 M0 open-questions statement updated (ADR-011 to ADR-018) |
+| 1.5.0 | 2026-12-15 | §2 M0 statement records Phase 0 Questions 8 and 10; M1 domain-model and runtime-verification deliverables (ADR-019, ADR-020) |

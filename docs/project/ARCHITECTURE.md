@@ -1,7 +1,7 @@
 # System Architecture — LoopCloser AI
 
 **Document ID:** LCA-DOC-005  
-**Version:** 1.3.0  
+**Version:** 1.4.0  
 **Status:** Proposed for owner review
 
 ## 1. Confirmed architecture choice
@@ -215,12 +215,17 @@ Local development should use environment-based configuration and local container
 | Database | PostgreSQL |
 | Validation | Pydantic |
 | Dashboard | Next.js / TypeScript |
+| Python runtime | Python 3.12 (approved baseline; ADR-019) |
+| Node.js runtime | Node.js 24 LTS (approved baseline; ADR-019) |
+| Package managers | uv (Python), npm (Node.js) (approved baseline; ADR-019) |
+| Database access | SQLAlchemy ORM with Alembic migrations (approved baseline; ADR-019) |
+| Local PostgreSQL | Docker Compose, local development only (approved baseline; ADR-019) |
 | LLM | Groq initially behind provider interface |
 | Scheduler | APScheduler initially |
 | Testing | pytest, API tests, MCP protocol tests, browser tests |
 | Deployment | Cloud-hosted independent services |
 
-Pin exact versions during implementation after compatibility review. Avoid relying on unpinned latest dependencies.
+Exact versions, support windows and compatibility of the approved runtime baseline (ADR-019) are verified during M1. Pin exact versions during implementation after that review. Avoid relying on unpinned latest dependencies.
 
 ## 10. Design constraints
 
@@ -240,3 +245,4 @@ Pin exact versions during implementation after compatibility review. Avoid relyi
 | 1.1.0 | 2026-12-14 | Flow E step 1 clarified: attaching evidence alone does not complete a commitment (ADR-014) |
 | 1.2.0 | 2026-12-15 | §3.1 approval inbox marked deferred from MVP (ADR-015) |
 | 1.3.0 | 2026-12-15 | §3.3 single AI Worker orchestrator with four modular capabilities; §7 four separate Worker packages replaced by one `worker/` entry; §8 scheduler wording no longer says "worker process" (ADR-017) |
+| 1.4.0 | 2026-12-15 | §9 approved runtime baseline recorded; version and compatibility verification deferred to M1 (ADR-019) |
