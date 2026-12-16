@@ -1,0 +1,27 @@
+# LoopCloser AI — LOCAL DEVELOPMENT ONLY (ADR-019, ADR-024).
+# Runs PostgreSQL for local development and tests. This is not a hosting or
+# deployment configuration. The port is bound to 127.0.0.1 so the database is
+# reachable only from this computer.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: loopcloser-postgres
+    environment:
+      POSTGRES_USER: loopcloser
+      # Local-only development password, read from the git-ignored .env file in
+      # the repository root. Compose stops with this message if it is missing.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the repository-root .env file (see docs/project/README.md)}
+      POSTGRES_DB: loopcloser
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - loopcloser-pgdata:/var/lib/postgresql/data
+      - ./backend/docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loopcloser -d loopcloser"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  loopcloser-pgdata:

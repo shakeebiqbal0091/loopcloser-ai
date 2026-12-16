@@ -1,9 +1,9 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.6.0  
+**Version:** 1.7.0\
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
-**Current milestone:** M1 — System Design in progress (authorized 2026-12-15 for design work only; no application implementation is authorized, and Proposed technology decisions remain Proposed)
+**Current milestone:** M2a — local walking skeleton (authorized 2026-12-16, ADR-024); M1 completed 2026-12-16
 
 ## 1. Delivery approach
 
@@ -20,7 +20,7 @@ Delivered:
 
 Phase 0 questions on milestone order, baseline status, Gmail workspace ownership, completion authority, approval tools and Worker structure are resolved (ADR-011 to ADR-017). Deferred technical and operational decisions in `DECISIONS.md` are each resolved before the milestone that depends on them (ADR-018). The runtime baseline (ADR-019) and the data-model additions required for the M1 design (ADR-020) are approved; exact runtime versions and compatibility, and the finalized schema, are M1 deliverables.
 
-### M1 — System Design (design only; no application code)
+### M1 — System Design (completed 2026-12-16, ADR-024)
 Deliverables:
 - Detailed domain model, including the data-model additions approved as design requirements (ADR-020).
 - Commitment state-transition specification.
@@ -38,10 +38,12 @@ M1 design drafts are kept in `docs/design/`, separate from the governing documen
 
 Exit gate: Owner reviews and approves the design. Application coding must not begin before M1 approval.
 
+Completion (ADR-024): the domain model and the state-transition specification were delivered and approved. The other deliverables above are designed in the milestone where they are first required, as part of its implementation: schema and migrations, shared domain logic, API contracts and human authentication in M2; repository structure and runtime verification in M2a; MCP contracts and MCP client authentication in M3; Worker and scheduler service identities in M4 and M7; idempotency and outbox in the first milestone that needs retry-safe processing (at the latest M4). The workspace-isolation draft's open questions are settled when workspace transfers are built.
+
 ### M2 — Backend and Database Foundation
 Deliverables:
 - Project scaffolding per the approved structure.
-- PostgreSQL (local development; subject to ADR-005 approval) and migrations.
+- PostgreSQL (local development; ADR-005 confirmed) and migrations.
 - Shared domain-logic package (lifecycle, validation, permission decisions).
 - FastAPI domain API.
 - Authentication and authorization.
@@ -52,6 +54,20 @@ Deliverables:
 - Backup/restore procedure.
 
 Exit gate: Isolation, state transition, versioning and recovery tests pass.
+
+#### M2a — Local walking skeleton (authorized 2026-12-16, ADR-024)
+The first runnable slice of M2:
+- Backend scaffolding (Python 3.12, uv, FastAPI, Pydantic, SQLAlchemy, Alembic).
+- PostgreSQL in Docker Compose, local development only.
+- Migrations for users, actors, workspaces, memberships, commitments, commitment versions, review items, review decisions and audit events.
+- Shared domain package: the eight statuses, the approved transition table and actor rules, derived overdue.
+- API: create a manual commitment, list a workspace's commitments, apply a status transition, read history.
+- A strictly local development identity in place of real authentication.
+- Unit and integration tests, including workspace isolation and human-only authority.
+
+Not in M2a: frontend, MCP server, AI Worker, Gmail, Calendar, external actions, real authentication.
+
+Exit check: the automated tests pass and the API runs locally. The M2 exit gate above still applies to M2 as a whole.
 
 ### M3 — Independent MCP Server
 Deliverables:
@@ -189,7 +205,7 @@ Exit gate: Security and operational acceptance criteria pass.
 
 ## 6. Current status
 
-M0 is completed. M1 — System Design is in progress (authorized 2026-12-15 for design work only). No application implementation is authorized, and Proposed technology decisions remain Proposed until individually approved. M2–M8 are not started. No application code, database or infrastructure exists.
+M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking skeleton is authorized and in progress. The rest of M2, and M3–M8, are not started and each needs explicit owner approval.
 
 ## 7. Change history
 
@@ -202,3 +218,4 @@ M0 is completed. M1 — System Design is in progress (authorized 2026-12-15 for 
 | 1.4.0 | 2026-12-15 | §2 M0 open-questions statement updated (ADR-011 to ADR-018) |
 | 1.5.0 | 2026-12-15 | §2 M0 statement records Phase 0 Questions 8 and 10; M1 domain-model and runtime-verification deliverables (ADR-019, ADR-020) |
 | 1.6.0 | 2026-12-15 | M1 status in progress (authorized 2026-12-15 for design work only); `docs/design/` draft rule added; M2 PostgreSQL deliverable marked subject to ADR-005 |
+| 1.7.0 | 2026-12-16 | M1 completed; remaining M1 deliverables mapped to the milestones that first need them; M2a local walking skeleton added and authorized; ADR-005 confirmed (ADR-024) |

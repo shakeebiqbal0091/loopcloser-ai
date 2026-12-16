@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.19.0  
+**Version:** 1.20.0\
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -34,7 +34,7 @@
 
 ## ADR-005 — PostgreSQL as operational source of truth
 
-**Status:** Proposed  
+**Status:** Confirmed by project owner (2026-12-16; ADR-024)\
 **Decision:** Use PostgreSQL for commitments, sources, evidence, versions, approvals, jobs and audit records.  
 **Reason:** Relational integrity, transactions and queryability are important for operational records.  
 **Consequences:** Do not make vector memory the only store for commitments.
@@ -410,6 +410,7 @@
 ## ADR-023 — M2 Entry Condition: Governing-Document Alignment of Commitment Transitions
 
 **Status:** Proposed (2026-12-16). Not confirmed. Recorded at the project owner's request as a proposal; the owner has not approved it. Nothing in this ADR is in force until the owner confirms it.  
+**Update (2026-12-16, ADR-024):** the owner directed that ADR-023's alignment requirements are prerequisites before M4 instead of M2, provided no other approved governing rule requires them earlier. Until they are met, implementation follows STATE_TRANSITIONS 1.0.0 and ADR-022. The text below is retained unchanged as the historical proposal.\
 **Context:** The governing documents and the M1 Stage 2 draft disagree about one commitment status transition. REVIEW_CONTRACT §7 lists `detected` → `needs_review` or `confirmed`, so a direct `detected` → `confirmed` transition (T2) is permitted, and AUTHORITY_ENVELOPE §4 lets the Worker "Update internal status" at A1. The approved domain model (DOMAIN_MODEL 1.0.0, §5.2) keeps T2 as an open recommendation tied to U10. The Stage 2 draft (`docs/design/STATE_TRANSITIONS.md`, not approved) makes direct T2 invalid for every actor, with the owner's approved design direction (ADR-022 Decision 2). Under the owner's F5 direction (STATE_TRANSITIONS §2; ADR-022 consequences), Stage 2 approval does not itself amend REVIEW_CONTRACT §7; the amendment is a separate, controlled task. The roadmap's M2 section (DEVELOPMENT_ROADMAP §2) lists deliverables and an exit gate but no entry conditions.  
 **Existing approved rules (not changed by this ADR):**
 - M1 must be completed and approved before any application code is written; each milestone starts only after explicit owner approval (CLAUDE.md §15 rules 1 and 8; DEVELOPMENT_ROADMAP §2, M1 exit gate; ADR-011).
@@ -440,6 +441,29 @@ These are entry conditions: prerequisites that must be met before M2 may begin. 
 - The REVIEW_CONTRACT §7 amendment, the AUTHORITY_ENVELOPE §4 amendment, and any domain-model alignment become explicit pre-M2 tasks, each needing its own owner approval.
 - REVIEW_CONTRACT, AUTHORITY_ENVELOPE, DOMAIN_MODEL and DEVELOPMENT_ROADMAP are unchanged by this ADR.
 - Does not confirm ADR-022, approve the Stage 2 draft or approve M1, and does not resolve X2, X3 or the status of a merged-away commitment.
+
+## ADR-024 — M1 completion, just-in-time design and M2a authorization
+
+**Status:** Confirmed by project owner (2026-12-16)\
+**Context:** The owner wants working, tested software as early as possible. M1 produced the approved domain model (`docs/design/DOMAIN_MODEL.md` 1.0.0) and state-transition specification (`docs/design/STATE_TRANSITIONS.md` 1.0.0, ADR-022). The remaining M1 deliverables are implementation details that are better designed, tested and documented in the milestone that first needs them.\
+**Decision:**
+1. **M1 is complete and approved.** Its approved design outputs are DOMAIN_MODEL 1.0.0 and STATE_TRANSITIONS 1.0.0. `docs/design/WORKSPACE_ISOLATION.md` remains a draft; the owner decisions already recorded in it stand, and its open questions (including W-2 Question A) are settled when workspace transfers are built.
+2. **Just-in-time design.** The remaining M1 deliverables are designed in the milestone where they are first required, as part of that milestone's implementation, rather than as separate design documents beforehand: database schema and migrations (M2, as Alembic migrations); shared domain logic (M2); repository structure and runtime version verification (M2a, recorded in `pyproject.toml` and `uv.lock`); API contracts (M2, as the FastAPI-generated OpenAPI schema plus tests); human authentication and authorization (M2, before the real-authentication step; deferred decision #1 is resolved first); MCP contracts and MCP client authentication (M3); Worker and scheduler service identities (M4 and M7); idempotency and outbox (the first milestone that needs retry-safe processing, at the latest M4). Documentation is created or updated only where it records an approval or is needed to run, test or maintain the implementation.
+3. **PostgreSQL is confirmed** as the operational database (ADR-005).
+4. **FastAPI and Pydantic are confirmed** as the backend API framework and validation library.
+5. **ADR-023 timing.** ADR-023's alignment requirements (the REVIEW_CONTRACT §7 T2 amendment, the AUTHORITY_ENVELOPE §4 narrowing and any domain-model alignment) are prerequisites before M4 instead of M2, provided no other approved governing rule requires them earlier. Until they are met, implementation follows the stricter approved rules: STATE_TRANSITIONS 1.0.0 and ADR-022 (direct T2 is rejected; non-human Actors may perform only N1 and T1).
+6. **M2a — local walking skeleton is authorized:** Python backend scaffolding; PostgreSQL in Docker Compose for local development; Alembic migrations for users, actors, workspaces, memberships, commitments, commitment versions, review items, review decisions and audit events; a shared domain package (the eight statuses, the approved transition table and actor rules, derived overdue); FastAPI endpoints to create a manual commitment (N3), list commitments in one workspace, apply a status transition and read history; automated unit and integration tests.
+7. **Development identity.** M2a uses a local development identity in place of real authentication. It is strictly local: it is off unless explicitly enabled in local configuration, it refuses to run outside the local development environment, it is never a production authentication mechanism, and it is replaced by real authentication later in M2.
+8. All previously approved domain, workspace-isolation, state-transition and human-authority rules are preserved.
+9. M2a does not include the frontend, the MCP server, the AI Worker, Gmail, Calendar or any external action.
+10. Nothing is committed or pushed without separate owner approval.
+
+**Reason:** Prioritize executable, tested functionality while keeping every approved authority and isolation rule.\
+**Consequences:**
+- `DEVELOPMENT_ROADMAP.md` records M1 as complete and M2a as authorized; `CLAUDE.md` and `docs/project/README.md` are updated to match.
+- ADR-019 open design points (a)–(f) are resolved during M2a implementation and recorded in the project's dependency files.
+- The M2 exit gate is unchanged. M2 work after M2a, and every later milestone, still requires explicit owner approval.
+- Any design choice that would change an approved rule, an authority boundary or a confirmed decision still requires owner approval and a recorded decision.
 
 ## Open decisions before implementation
 
@@ -492,3 +516,4 @@ For every material decision change:
 | 1.18.1 | 2026-12-16 | ADR-023 requirement 8 wording clarifications: the approved Worker operations identified as N1 and T1 (as set by the approved Stage 2 specification and ADR-022 Decision 1); consistency required with REVIEW_CONTRACT as amended under requirement 3. No change to any requirement's scope; ADR-023 remains Proposed |
 | 1.18.2 | 2026-12-16 | ADR-022: consequences wording correction (B1) — the change-control procedure for the REVIEW_CONTRACT §7 amendment is no longer named as AUTHORITY_ENVELOPE §11; it is not yet established, and whether §11 applies remains open under ADR-023 requirement 6. No change to any decision; ADR-022 remains Proposed |
 | 1.19.0 | 2026-12-16 | ADR-022 confirmed by project owner, together with the approval of the Stage 2 specification (`STATE_TRANSITIONS.md` 1.0.0); status line updated and an update note added (open questions X2, X3, X5 and MCP enforcement remain open; no governing document amended). ADR-023 unchanged and remains Proposed |
+| 1.20.0 | 2026-12-16 | Added ADR-024 (M1 complete; just-in-time design of remaining M1 deliverables; FastAPI and Pydantic confirmed; M2a local walking skeleton authorized); ADR-005 confirmed; ADR-023 update note (requirements now before M4) |

@@ -2,8 +2,8 @@
 
 **Project:** LoopCloser AI  
 **Document Type:** Project-Wide Development Instructions  
-**Version:** 1.5.0  
-**Status:** Governing Instructions — M1 System Design (design work only)  
+**Version:** 1.6.0\
+**Status:** Governing Instructions — M2a local walking skeleton (authorized 2026-12-16, ADR-024)\
 **Primary Development Tool:** Claude Code  
 **Project Owner:** User  
 **Architecture:** Modular Application + Independently Deployable MCP Server
@@ -289,7 +289,7 @@ It must enforce its own security boundaries.
 
 Technology:
 
-- PostgreSQL (proposed; ADR-005).
+- PostgreSQL (confirmed; ADR-005).
 
 Responsibilities:
 
@@ -739,7 +739,7 @@ The project must be built in controlled milestones.
 | Milestone | Name |
 |---|---|
 | M0 | Project Foundation (completed) |
-| M1 | System Design (design only) |
+| M1 | System Design (completed) |
 | M2 | Backend and Database Foundation |
 | M3 | Independent MCP Server |
 | M4 | AI Worker |
@@ -939,7 +939,7 @@ A successful AI response alone does not prove that commitment extraction is corr
 
 # 21. Current Project State
 
-**Current milestone: M0 completed; M1 — System Design in progress (authorized 2026-12-15 for design work only; no application implementation is authorized, and Proposed technology decisions remain Proposed).**
+**Current milestone: M0 and M1 completed; M2a — local walking skeleton authorized 2026-12-16 (ADR-024). M1's remaining design items are designed in the milestone that first needs them. PostgreSQL, FastAPI and Pydantic are confirmed; other Proposed technology decisions remain Proposed.**
 
 The project has an initial documentation package containing:
 
@@ -1006,3 +1006,4 @@ Follow the approved documentation, implement one milestone at a time, and never 
 | 1.3.0 | 2026-12-15 | §21 lists all seven deferred decisions (ADR-018) |
 | 1.4.0 | 2026-12-15 | §6 approved runtime baseline recorded (ADR-019); table heading relabelled "Working technology baseline (ADR-012)" |
 | 1.5.0 | 2026-12-15 | Header and §21 status: M1 in progress (authorized 2026-12-15 for design work only); §5.1 E PostgreSQL marked proposed (ADR-005) |
+| 1.6.0 | 2026-12-16 | Header, §5.1 E, §15 table and §21: M1 completed, M2a authorized, PostgreSQL confirmed (ADR-024) |
