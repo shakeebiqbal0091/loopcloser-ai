@@ -1,9 +1,9 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.7.0\
+**Version:** 1.9.0\
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
-**Current milestone:** M2a — local walking skeleton (authorized 2026-12-16, ADR-024); M1 completed 2026-12-16
+**Current milestone:** M2b — Commitment Review Workflow approved by the project owner 2026-12-17 (ADR-025); M2a committed locally 2026-12-16
 
 ## 1. Delivery approach
 
@@ -68,6 +68,20 @@ The first runnable slice of M2:
 Not in M2a: frontend, MCP server, AI Worker, Gmail, Calendar, external actions, real authentication.
 
 Exit check: the automated tests pass and the API runs locally. The M2 exit gate above still applies to M2 as a whole.
+
+Status: implemented and committed locally on 2026-12-16 (159 tests passing).
+
+#### M2b — Commitment Review Workflow (authorized 2026-12-16, approved 2026-12-17, ADR-025)
+- Minimal Gmail connection, Source Item and Worker Run records (local provenance and test records only; no Gmail access).
+- Commitment Candidates, recorded by the Worker actor only; candidate review: promote (N4), not a commitment, defer.
+- Automatic capture (N1) under the D3 requirements, as Worker-only shared service functions with no public HTTP endpoint.
+- Commitment review: confirm (T3), reject or cancel (T4), defer; T1 and T16 open the review (D2); T2-b and C1 same-action paths.
+- Workspace-scoped review queue and the human-facing API for the above.
+- Database constraints for review subjects, workspace integrity, single promotion and one open commitment review.
+
+Not in M2b: MCP, AI Worker, Gmail API or OAuth, Calendar, frontend, scheduled automation, production authentication, Stage 8 repeat-safety.
+
+Exit check: the full automated test suite passes and the review workflow runs locally.
 
 ### M3 — Independent MCP Server
 Deliverables:
@@ -205,7 +219,7 @@ Exit gate: Security and operational acceptance criteria pass.
 
 ## 6. Current status
 
-M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking skeleton is authorized and in progress. The rest of M2, and M3–M8, are not started and each needs explicit owner approval.
+M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking skeleton is implemented and committed locally. M2b — Commitment Review Workflow is implemented and approved by the project owner (2026-12-17, ADR-025). The rest of M2, and M3–M8, are not started and each needs explicit owner approval.
 
 ## 7. Change history
 
@@ -219,3 +233,5 @@ M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking
 | 1.5.0 | 2026-12-15 | §2 M0 statement records Phase 0 Questions 8 and 10; M1 domain-model and runtime-verification deliverables (ADR-019, ADR-020) |
 | 1.6.0 | 2026-12-15 | M1 status in progress (authorized 2026-12-15 for design work only); `docs/design/` draft rule added; M2 PostgreSQL deliverable marked subject to ADR-005 |
 | 1.7.0 | 2026-12-16 | M1 completed; remaining M1 deliverables mapped to the milestones that first need them; M2a local walking skeleton added and authorized; ADR-005 confirmed (ADR-024) |
+| 1.8.0 | 2026-12-16 | M2a recorded as committed locally; M2b Commitment Review Workflow added and authorized (ADR-025) |
+| 1.9.0 | 2026-12-17 | M2b approved by the project owner |

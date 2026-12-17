@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from loopcloser.domain.enums import CommitmentStatus, Priority
+from loopcloser.domain.enums import CommitmentStatus, Priority, ReviewOutcome
 
 
 class WorkspaceOut(BaseModel):
@@ -87,6 +87,8 @@ class CommitmentOut(BaseModel):
     origin: str
     deadline: DeadlineOut
     overdue: bool = Field(description="Derived from the deadline and status; never stored")
+    extraction_confidence: float | None = Field(
+        default=None, description="Set only for commitments derived from a source")
     current_version: int
     created_at: dt.datetime
     updated_at: dt.datetime
@@ -131,3 +133,63 @@ class HistoryOut(BaseModel):
 class ErrorOut(BaseModel):
     code: str
     message: str
+
+
+class ReviewItemOut(BaseModel):
+    id: uuid.UUID
+    workspace_id: uuid.UUID
+    review_type: str
+    commitment_id: uuid.UUID | None
+    candidate_id: uuid.UUID | None
+    open: bool = Field(description="Open while undecided or deferred")
+    current_outcome: str | None
+    created_at: dt.datetime
+
+
+class CandidateOut(BaseModel):
+    id: uuid.UUID
+    workspace_id: uuid.UUID
+    title: str | None
+    description: str | None
+    priority: Priority
+    deadline: DeadlineOut
+    extraction_confidence: float | None
+    uncertainty: dict[str, Any] = Field(description="Why the result needs review")
+    source_item_id: uuid.UUID
+    worker_run_id: uuid.UUID
+    review_state: Literal["awaiting_review", "deferred", "promoted", "not_a_commitment"] = Field(
+        description="Derived from the candidate's review; a candidate has no lifecycle status")
+    review_item_id: uuid.UUID | None
+    promoted_commitment_id: uuid.UUID | None
+    created_at: dt.datetime
+
+
+CANDIDATE_OUTCOMES = (ReviewOutcome.PROMOTE, ReviewOutcome.NOT_A_COMMITMENT, ReviewOutcome.DEFER)
+COMMITMENT_REVIEW_OUTCOMES = (ReviewOutcome.CONFIRM, ReviewOutcome.REJECT_OR_CANCEL, ReviewOutcome.DEFER)
+
+
+class CandidateDecisionIn(BaseModel):
+    outcome: Literal["promote", "not_a_commitment", "defer"]
+    explanation: str | None = Field(default=None, max_length=2000,
+                                    description="Required for not_a_commitment")
+
+
+class CandidateDecisionOut(BaseModel):
+    candidate: CandidateOut
+    decision_id: uuid.UUID
+    commitment: CommitmentOut | None = Field(description="The commitment created by promotion")
+
+
+class CommitmentReviewDecisionIn(BaseModel):
+    outcome: Literal["confirm", "reject_or_cancel", "defer"]
+    expected_status: Literal["detected", "needs_review"] = Field(
+        description="The status you saw. If it has changed since, the request is rejected.")
+    explanation: str | None = Field(
+        default=None, max_length=2000,
+        description="Required to reject a 'detected' commitment (C1)")
+
+
+class CommitmentReviewDecisionOut(BaseModel):
+    commitment: CommitmentOut
+    review_item: ReviewItemOut
+    decision_id: uuid.UUID

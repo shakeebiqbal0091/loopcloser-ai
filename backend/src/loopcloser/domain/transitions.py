@@ -73,10 +73,18 @@ class RejectionCode(StrEnum):
     STALE_STATUS = "stale_status"
     MISSING_DECISION = "missing_decision"
     MISSING_REASON = "missing_reason"
+    MISSING_EXPLANATION = "missing_explanation"
     NO_CHANGE = "no_change"
+    ALREADY_RESOLVED = "already_resolved"
+    ALREADY_PROMOTED = "already_promoted"
+    WORKSPACE_MISMATCH = "workspace_mismatch"
+    INVALID_INPUT = "invalid_input"
 
 
 class TransitionRejected(Exception):
+    """A rejected domain operation (a status transition, review decision or
+    capture). Nothing is changed when it is raised."""
+
     def __init__(self, code: RejectionCode, message: str) -> None:
         super().__init__(message)
         self.code = code

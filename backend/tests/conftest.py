@@ -62,7 +62,8 @@ def clean_tables() -> Iterator[None]:
         # still block UPDATE and DELETE of history rows.
         conn.execute(text(
             "TRUNCATE commitment_versions, review_decisions, review_items, audit_events, "
-            "commitments, workspace_memberships, workspaces CASCADE"))
+            "commitment_source_links, commitment_candidates, commitments, source_items, "
+            "gmail_connections, worker_runs, workspace_memberships, workspaces CASCADE"))
         conn.execute(text("DELETE FROM actors WHERE kind = 'human'"))
         conn.execute(text("DELETE FROM users"))
 
@@ -97,3 +98,56 @@ def alice(session: Session) -> Person:
 @pytest.fixture
 def bob(session: Session) -> Person:
     return Person(session, "bob@loopcloser.local", "Bob")
+
+
+class Sources:
+    """Local provenance records for one workspace (ADR-025 D1): a Gmail
+    connection record, a capture Worker Run and a way to add source items."""
+
+    def __init__(self, session: Session, workspace) -> None:
+        from loopcloser.services import sources
+
+        self._session = session
+        self._sources = sources
+        self.workspace = workspace
+        self.connection = sources.create_gmail_connection(
+            session, workspace=workspace, account_label=f"test-{workspace.id.hex[:8]}@example.test")
+        self.run = sources.start_worker_run(session, workspace=workspace)
+        self._n = 0
+
+    def source(self, availability: str = "available"):
+        self._n += 1
+        return self._sources.record_source_item(
+            self._session, connection=self.connection,
+            provider_message_id=f"msg-{self._n}-{self.connection.id.hex[:6]}",
+            availability=availability)
+
+    def extract(self, title: str | None = "Send the signed contract", confidence: object = 0.95,
+                source=None, **kwargs):
+        """Record one extraction result as the Worker actor."""
+        from loopcloser.persistence.models import Actor
+        from loopcloser.services.accounts import WORKER_ACTOR_ID
+        from loopcloser.services.capture import ExtractionResult, record_extraction
+
+        source = source or self.source()
+        return record_extraction(
+            self._session, workspace=self.workspace, actor=self._session.get(Actor, WORKER_ACTOR_ID),
+            result=ExtractionResult(source_item_id=source.id, worker_run_id=self.run.id,
+                                    title=title, confidence=confidence, **kwargs))
+
+    def detected(self, title: str = "Send the signed contract"):
+        """A commitment automatically captured at `detected` (N1)."""
+        return self.extract(title=title, confidence=0.95).commitment
+
+    def candidate(self, title: str | None = "Maybe review the budget", confidence: object = 0.6, **kwargs):
+        return self.extract(title=title, confidence=confidence, **kwargs).candidate
+
+
+@pytest.fixture
+def alice_sources(session: Session, alice: Person) -> Sources:
+    return Sources(session, alice.personal)
+
+
+@pytest.fixture
+def bob_sources(session: Session, bob: Person) -> Sources:
+    return Sources(session, bob.personal)

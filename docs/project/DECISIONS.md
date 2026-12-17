@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.20.0\
+**Version:** 1.21.1\
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -465,6 +465,32 @@ These are entry conditions: prerequisites that must be met before M2 may begin. 
 - The M2 exit gate is unchanged. M2 work after M2a, and every later milestone, still requires explicit owner approval.
 - Any design choice that would change an approved rule, an authority boundary or a confirmed decision still requires owner approval and a recorded decision.
 
+## ADR-025 — M2b Commitment Review Workflow: source records, review opening and capture requirements
+
+**Status:** Confirmed by project owner (2026-12-16); capture condition 7 deferral confirmed by project owner (2026-12-17, item 6)\
+**Context:** M2b implements the commitment review workflow on top of M2a (ADR-024). Three points were not settled by the approved rules: where Candidates and automatically captured commitments get their source and run provenance before Gmail (M6) and the Worker (M4) exist; when a commitment review is opened for a `needs_review` commitment (the review-opening gap, STATE_TRANSITIONS §12.1 E8); and which fields automatic capture requires (STATE_TRANSITIONS §6.4, "Not decided").\
+**Decision:**
+1. **D1 — Minimal source records.** M2b adds the minimum records for Gmail connections, Gmail Source Items and Worker Runs, as local provenance and test records only. They do not authorize Gmail API access, OAuth, credential storage, Gmail synchronization, real Worker execution or MCP integration.
+2. **D2 — Commitment-review opening.**
+   - T1 (`detected` → `needs_review`) opens one commitment-review Review Item in the same action.
+   - T16 reopening a never-confirmed `cancelled` commitment into `needs_review` opens one commitment-review Review Item in the same action.
+   - At most one commitment-review Review Item may be open per commitment.
+   - Reopening a previously confirmed `cancelled` commitment into `confirmed` opens no Review Item.
+   - The approved same-action create-and-resolve patterns (T2-b and C1, STATE_TRANSITIONS §7, §10) are not extended to any other transition.
+3. **D3 — Automatic-capture requirements.** Automatic capture (N1) requires a non-empty title; a valid Source Item belonging to the same workspace; a valid confidence score of at least 0.90; and no mandatory-review flags. A missing deadline is allowed and is recorded explicitly as absent. A missing, invalid or out-of-range score never qualifies. Mandatory-review flags always override confidence. All other conditions in STATE_TRANSITIONS §6.4 remain mandatory.
+4. **M2b scope** (authorized): Commitment Candidates recorded by the Worker actor only; candidate review with the outcomes *promote* (N4), *not a commitment* (explanation required) and *defer*; Worker-only automatic capture (N1) as shared service functions with no public HTTP endpoint; commitment review with the outcomes *confirm* (T3), *reject or cancel* (T4) and *defer*; the approved T2-b and C1 same-action paths; a workspace-scoped review queue; human-facing API endpoints for these. Database constraints enforce review subjects, workspace integrity, one promotion per Candidate and at most one open commitment review per commitment.
+5. Not in M2b: MCP, the AI Worker or any LLM, Gmail API access, OAuth or synchronization, Calendar, the frontend, scheduled automation, production authentication, deployment, external-action approvals, standing instructions or delayed execution, and Stage 8 repeat-safety or recovery guarantees.
+6. **Correction — capture condition 7 deferred to Stage 8** (owner decision 2026-12-17, after the final M2b correctness audit). D3's statement that all other STATE_TRANSITIONS §6.4 conditions remain mandatory is qualified for condition 7 only, as follows.
+   - **Preserved M2b capture requirements.** All approved automatic-capture requirements remain in force: a non-empty title; a valid Source Item belonging to the same workspace; a valid confidence score of at least 0.90; no mandatory-review flags; a missing deadline represented explicitly as absent; and every other applicable approved condition in STATE_TRANSITIONS §6.4, except condition 7 as deferred below. A missing, invalid or out-of-range score still never qualifies, and mandatory-review flags still override confidence.
+   - **Stage 8 deferral.** M2b does not guarantee repeat-safe processing of the same Source Item. M2b does not implement duplicate detection or duplicate-conflict routing for repeated capture. Reprocessing the same Source Item may produce duplicate records in M2b. Repeat-safe reprocessing and duplicate-conflict handling under capture condition 7 are deferred to Stage 8.
+   - This deferral does not authorize a future Worker or integration to assume repeat safety. No other approved condition is removed or weakened.
+
+**Reason:** Lets the full human review workflow run and be tested end to end with real provenance records, without building integrations early.\
+**Consequences:**
+- The other review outcomes (*correct details*, *request clarification*, *mark duplicate / link*), duplicate-conflict reviews and reconsideration of resolved reviews remain later work.
+- Exact re-processing idempotency and the duplicate check before capture (STATE_TRANSITIONS §6.4, condition 7 and its open technical details) remain Stage 8 matters and are not implemented in M2b (item 6).
+- M3 and later milestones still require explicit owner approval.
+
 ## Open decisions before implementation
 
 1. Exact authentication provider and account model.
@@ -517,3 +543,5 @@ For every material decision change:
 | 1.18.2 | 2026-12-16 | ADR-022: consequences wording correction (B1) — the change-control procedure for the REVIEW_CONTRACT §7 amendment is no longer named as AUTHORITY_ENVELOPE §11; it is not yet established, and whether §11 applies remains open under ADR-023 requirement 6. No change to any decision; ADR-022 remains Proposed |
 | 1.19.0 | 2026-12-16 | ADR-022 confirmed by project owner, together with the approval of the Stage 2 specification (`STATE_TRANSITIONS.md` 1.0.0); status line updated and an update note added (open questions X2, X3, X5 and MCP enforcement remain open; no governing document amended). ADR-023 unchanged and remains Proposed |
 | 1.20.0 | 2026-12-16 | Added ADR-024 (M1 complete; just-in-time design of remaining M1 deliverables; FastAPI and Pydantic confirmed; M2a local walking skeleton authorized); ADR-005 confirmed; ADR-023 update note (requirements now before M4) |
+| 1.21.0 | 2026-12-16 | Added ADR-025 (M2b: D1 minimal Gmail connection, Source Item and Worker Run records; D2 commitment-review opening on T1 and T16; D3 automatic-capture requirements; M2b scope authorized) |
+| 1.21.1 | 2026-12-17 | ADR-025 item 6: capture condition 7 (repeat-safe reprocessing and duplicate-conflict handling) explicitly deferred to Stage 8; all other capture requirements preserved |

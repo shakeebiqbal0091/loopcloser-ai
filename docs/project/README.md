@@ -28,6 +28,7 @@ This documentation set is approved as the working design baseline and starting p
 | Database | PostgreSQL | ADR-005 |
 | Backend | Python / FastAPI, with Pydantic validation | ADR-024 |
 | M1 completion and M2a authorization | M1 complete; local walking skeleton authorized | ADR-024 |
+| M2b decisions and authorization | Minimal source records; review opening; capture requirements; review workflow authorized | ADR-025 |
 
 ### Proposed decisions (not yet approved)
 
@@ -58,7 +59,7 @@ This documentation set is approved as the working design baseline and starting p
 8. `DEVELOPMENT_ROADMAP.md` — milestones, gates, testing and definition of done.
 9. `DECISIONS.md` — architecture decision records and unresolved decisions.
 
-## Run locally (M2a — local walking skeleton)
+## Run locally (M2a walking skeleton + M2b review workflow)
 
 Requires Docker Desktop (running) and uv. Everything runs on this computer only.
 
@@ -68,6 +69,18 @@ Requires Docker Desktop (running) and uv. Everything runs on this computer only.
 4. Create the development user and its Personal and Professional workspaces: `uv run python -m loopcloser.devtools seed`
 5. Start the API: `uv run uvicorn loopcloser.api.main:app --host 127.0.0.1 --port 8000`
 6. Open `http://127.0.0.1:8000/docs`, click **Authorize**, enter `dev-user@loopcloser.local`, then try the endpoints.
+7. Optional: add fake review data (one automatically captured `detected` commitment and one Candidate, in the Personal workspace): `uv run python -m loopcloser.devtools demo-review`. It contacts no Gmail account and no AI model.
+
+Review endpoints (M2b):
+
+| Endpoint | What it does |
+|---|---|
+| `GET /workspaces/{ws}/review-items?open=true` | The review queue. Open items include deferred ones; `open=false` lists all |
+| `GET /workspaces/{ws}/candidates` and `GET …/candidates/{id}` | Possible commitments found by the Worker, with confidence, uncertainty and review state |
+| `POST /workspaces/{ws}/candidates/{id}/decisions` | `promote` (creates a `confirmed` commitment), `not_a_commitment` (explanation required) or `defer` |
+| `POST /workspaces/{ws}/commitments/{id}/review-decisions` | For `needs_review`: `confirm`, `reject_or_cancel` or `defer`. For `detected`: `confirm` or `reject_or_cancel` (explanation required); both steps are recorded |
+
+Moving a commitment to `needs_review` opens its review. Confirming or rejecting under review is done only through review decisions, never the transitions endpoint. Automatic capture and Candidate creation belong to the Worker actor only and have no HTTP endpoint; the Gmail connection, source item and Worker Run records are local test records with no credentials (ADR-025).
 
 Run the automated tests (they use the separate `loopcloser_test` database): `uv run pytest`
 
@@ -84,4 +97,4 @@ The `X-Dev-User` development identity is local-only: it is off by default, and t
 
 ## Important implementation boundary
 
-These documents define requirements only; reviewing them authorizes nothing. Implementation is authorized one milestone at a time by the project owner: currently M2a — local walking skeleton (ADR-024). No cloud resources, OAuth applications, deployments or connected accounts are authorized.
+These documents define requirements only; reviewing them authorizes nothing. Implementation is authorized one milestone at a time by the project owner: currently M2b — Commitment Review Workflow (ADR-025), after M2a (ADR-024). No cloud resources, OAuth applications, deployments or connected accounts are authorized.

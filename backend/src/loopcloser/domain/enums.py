@@ -78,10 +78,35 @@ class ReviewType(StrEnum):
 
 
 class ReviewOutcome(StrEnum):
-    """Outcomes used so far. Others are added when their review workflows are built."""
+    """Outcomes built so far (DOMAIN_MODEL §4.5). *Correct details*, *request
+    clarification* and *mark duplicate / link* are later work."""
 
+    PROMOTE = "promote"
+    NOT_A_COMMITMENT = "not_a_commitment"
     CONFIRM = "confirm"
     REJECT_OR_CANCEL = "reject_or_cancel"
     CONFIRM_COMPLETION = "confirm_completion"
     REJECT_INSUFFICIENT_EVIDENCE = "reject_insufficient_evidence"
     DEFER = "defer"
+
+
+class MandatoryReviewFlag(StrEnum):
+    """The REVIEW_CONTRACT §4 conditions that require human review regardless
+    of confidence (STATE_TRANSITIONS §6.4 condition 3)."""
+
+    AMBIGUOUS_DEADLINE = "ambiguous_deadline"
+    UNCLEAR_OWNERSHIP = "unclear_ownership"
+    UNCERTAIN_WORKSPACE = "uncertain_workspace"
+    CONFLICTING_DUPLICATE = "conflicting_duplicate"
+    CONSEQUENTIAL_ACTION = "consequential_action"
+    INCOMPLETE_SOURCE = "incomplete_source"
+    USER_REQUESTED_REVIEW = "user_requested_review"
+
+
+class WorkerCapability(StrEnum):
+    """ADR-017 capabilities; an attribute of a Worker Run, not an identity."""
+
+    COMMITMENT_CAPTURE = "commitment_capture"
+    COMMITMENT_MONITORING = "commitment_monitoring"
+    FOLLOWUP_PREPARATION = "followup_preparation"
+    COMPLETION_VERIFICATION = "completion_verification"
