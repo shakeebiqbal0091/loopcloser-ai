@@ -1,7 +1,7 @@
 # Architecture Decision Log — LoopCloser AI
 
 **Document ID:** LCA-DOC-009  
-**Version:** 1.21.1\
+**Version:** 1.23.0\
 **Status:** Proposed decisions for review
 
 ## ADR-001 — Personal and Professional scope
@@ -244,8 +244,8 @@
 
 | Deferred decision | Resolve | Basis | Status |
 |---|---|---|---|
-| Authentication provider (#1) | Before M2 | Roadmap M1 requires authentication design; M2 implements authentication | Documented |
-| | During M1 | Fits the M1 authentication and service-identity design | Proposed |
+| Authentication provider (#1) | Before M2 | Roadmap M1 requires authentication design; M2 implements authentication | Resolved by project owner (2026-12-18): Auth0, ADR-026 |
+| | During M1 | Fits the M1 authentication and service-identity design | Proposed; superseded by the resolution in ADR-026 |
 | OAuth scopes (#3) | Before M6 | CLAUDE.md §11 ("Before implementation… Confirm the minimum required OAuth scopes"); Roadmap M6 | Documented |
 | Data retention policy (#4) | Before production (M8) | DATABASE_DESIGN §7; SECURITY §7 | Documented |
 | | Before M6 | M6 is the first milestone that stores real personal source content | Proposed |
@@ -491,9 +491,33 @@ These are entry conditions: prerequisites that must be met before M2 may begin. 
 - Exact re-processing idempotency and the duplicate check before capture (STATE_TRANSITIONS §6.4, condition 7 and its open technical details) remain Stage 8 matters and are not implemented in M2b (item 6).
 - M3 and later milestones still require explicit owner approval.
 
+## ADR-026 — Authentication provider: Auth0 (ADR-018 decision #1)
+
+**Status:** Confirmed by project owner (2026-12-18)\
+**Context:** ADR-018 requires the authentication provider (deferred decision #1) to be resolved before the milestone that implements authentication (M2). Because the decision materially affects architecture and security, it is recorded as a separate ADR (ADR-018, Decision 2).\
+**Decision:**
+1. Auth0 is the identity provider for LoopCloser AI. Auth0 authenticates human users and issues their access tokens; each human identity maps to exactly one LoopCloser User by the provider's stable subject identifier.
+2. Auth0 also issues the AI Worker's separate machine identity, which maps only to the non-human Worker Actor, never to a User, and carries no workspace membership; the Worker acts only within the explicit workspace context of an authorized operation (AUTHORITY_ENVELOPE §5) and never makes human-only decisions (ADR-014, ADR-017).
+3. Each protected service (the REST API and, later, the MCP server) has its own audience and verifies every token's signature, issuer, audience, expiry and required claims.
+4. Authentication never grants access by itself: LoopCloser alone decides authorization, checks workspace membership on every relevant request and MCP tool call, and keeps Personal and Professional workspaces isolated.
+
+**Not decided by this ADR:**
+1. The human account model and token lifetimes. These require a separate security ADR before M2 authentication is implemented.
+2. Whether any test-only identity remains after ADR-024 #7's required replacement.
+3. The Worker's authentication mechanism, triggering, permissions and workspace binding. These must be decided before M3, consistent with ADR-017 (g) and the approved authority model.
+4. Scheduler and System identities, which remain subject to decision #9.
+5. MCP protocol, SDK and client-registration choices, which remain subject to decision #7.
+
+**Reason:** Uses established authentication (SECURITY §3), provides a machine identity separate from user identity (SECURITY §3), and supports the issuer, audience and expiry validation required by SECURITY §5 and MCP_SERVER_REQUIREMENTS §7, while LoopCloser keeps sole authority over workspace access.\
+**Consequences:**
+- ADR-024 #7 is unchanged: the local development identity is replaced by real authentication later in M2.
+- ADR-014, ADR-015, ADR-017 (including open points (g) and (h)), AUTHORITY_ENVELOPE and STATE_TRANSITIONS are unchanged. The Worker's permitted status transitions and other capabilities remain as approved there.
+- No Auth0 account, tenant, application or secret is created by this ADR. Implementing M2 authentication requires separate owner approval after the security ADR in "Not decided" item 1.
+- Decisions #7 and #9 remain open.
+
 ## Open decisions before implementation
 
-1. Exact authentication provider and account model.
+1. Exact authentication provider and account model. Provider: resolved by project owner (2026-12-18), Auth0 (ADR-026). The human account model remains open and requires a separate security ADR before M2 authentication is implemented.
 2. Whether the first release is single-user only or includes invited workspace members.
 3. Exact Gmail and Calendar OAuth scopes after reviewing current provider requirements.
 4. Data retention and deletion policy: source metadata, source excerpts, audit records, legal and contractual exceptions, backups, deletion propagation, and relevant model-provider data handling (DATABASE_DESIGN §7; SECURITY §7).
@@ -545,3 +569,6 @@ For every material decision change:
 | 1.20.0 | 2026-12-16 | Added ADR-024 (M1 complete; just-in-time design of remaining M1 deliverables; FastAPI and Pydantic confirmed; M2a local walking skeleton authorized); ADR-005 confirmed; ADR-023 update note (requirements now before M4) |
 | 1.21.0 | 2026-12-16 | Added ADR-025 (M2b: D1 minimal Gmail connection, Source Item and Worker Run records; D2 commitment-review opening on T1 and T16; D3 automatic-capture requirements; M2b scope authorized) |
 | 1.21.1 | 2026-12-17 | ADR-025 item 6: capture condition 7 (repeat-safe reprocessing and duplicate-conflict handling) explicitly deferred to Stage 8; all other capture requirements preserved |
+| 1.22.0 | 2026-12-18 | Added ADR-026 (authentication provider: Auth0); its status was recorded prematurely as confirmed, and ADR-018 deferred decision #1 and open decision 1 as resolved (corrected in 1.22.1) |
+| 1.22.1 | 2026-12-18 | Correction of the premature approval status: ADR-026 changed to Proposed, pending project owner approval; ADR-018 deferred decision #1 and open decision 1 restored to unresolved, referencing Auth0 as the ADR-026 proposal. No owner approval has been given |
+| 1.23.0 | 2026-12-18 | ADR-026 (authentication provider: Auth0) confirmed by project owner; ADR-018 deferred decision #1 and open decision 1 marked resolved with a reference to ADR-026; the account model and all five ADR-026 "Not decided" items remain open |
