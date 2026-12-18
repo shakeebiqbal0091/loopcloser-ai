@@ -1,7 +1,7 @@
 # Database Design — LoopCloser AI
 
 **Document ID:** LCA-DOC-006  
-**Version:** 1.2.1\
+**Version:** 1.3.0\
 **Status:** Proposed logical model — not a migration or physical schema
 
 ## 1. Design principles
@@ -92,7 +92,7 @@ Approval records must bind to:
 MVP does not enable external Gmail/Calendar writes.
 
 ### Database enforcement boundaries — M2b (as implemented)
-Unlike the rest of this document, which describes the proposed logical model, this subsection is an implementation-status note: it describes what the implemented schema (migrations `0001`–`0003`, ADR-024, ADR-025) actually enforces. It records facts; it makes no new decision.
+Unlike the rest of this document, which describes the proposed logical model, this subsection is an implementation-status note: it describes what the implemented schema (migrations `0001`–`0004`, ADR-024, ADR-025, ADR-027) actually enforces. It records facts; it makes no new decision.
 
 Two layers protect the data. The **application layer** (the FastAPI services, and later the MCP server, using the shared domain logic) enforces every business rule on every request. **PostgreSQL** independently enforces a smaller set of rules that hold even if a row is written directly with SQL. In the current architecture end users have no database credentials; they act only through the API. Direct database access means a database role or an operator with database credentials. In local development the application connects as `loopcloser`, the Docker Compose database role, which is a superuser and owns every table; separate database roles, and production role configuration, are not defined yet.
 
@@ -104,6 +104,7 @@ Under normal authorized use every change goes through the application, so the ap
 - **Review decisions.** Checked on insert by `review_decisions_guard`: the deciding Actor must be a human Actor representing the named User; the outcome must be permitted for the review type; a resolved review cannot be decided again; each new decision must supersede the item's current one. Decisions cannot be updated or deleted.
 - **Append-only history.** Commitment versions, review decisions, audit events and commitment source links reject `UPDATE` and `DELETE` (row-level triggers).
 - **Candidates.** A candidate cannot be deleted or edited; its promotion link can be set once and never changed; a commitment can be the promotion target of at most one candidate.
+- **Sign-in identities (migration `0004`, ADR-027 #4).** `user_identities` links an external sign-in, the token issuer plus subject (never email), to one User. Each issuer and subject pair is unique for ever (`identity_issuer_subject`); a User has at most one active identity (`one_active_identity_per_user`); blank values are refused. Rows cannot be deleted, and the only allowed change is setting `unlinked_at` once (`user_identities_guard`). `users.disabled_at` marks a disabled account; the API refuses a disabled User on every request.
 - **Values.** CHECK constraints restrict statuses, review types, outcomes, priorities, deadline shapes, confidence ranges (0–1) and Actor kinds (a human Actor must represent a User).
 
 **Application-level protections** (enforced by the shared services; not PostgreSQL security boundaries):
@@ -164,3 +165,4 @@ A user-facing delete operation must not be implemented until its impact on audit
 | 1.1.0 | 2026-12-15 | §1 PostgreSQL wording marked as proposed (ADR-005 remains Proposed) |
 | 1.2.0 | 2026-12-17 | §4: added "Database enforcement boundaries — M2b (as implemented)", separating PostgreSQL-enforced protections from application-level protections (final M2b audit, finding F1) |
 | 1.2.1 | 2026-12-17 | §1 PostgreSQL wording updated: ADR-005 is confirmed (ADR-024) |
+| 1.3.0 | 2026-12-18 | §4 enforcement note: sign-in identities and disabled accounts (migration `0004`, ADR-027) |

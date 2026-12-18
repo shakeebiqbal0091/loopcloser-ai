@@ -42,7 +42,7 @@ REJECTION_STATUS = {
     RejectionCode.MISSING_EXPLANATION: status.HTTP_422_UNPROCESSABLE_CONTENT,
     RejectionCode.INVALID_INPUT: status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
-ERRORS = {401: {"model": ErrorOut}, 404: {"model": ErrorOut}}
+ERRORS = {401: {"model": ErrorOut}, 403: {"model": ErrorOut}, 404: {"model": ErrorOut}}
 DECISION_ERRORS = {**ERRORS, 403: {"model": ErrorOut}, 409: {"model": ErrorOut}, 422: {"model": ErrorOut}}
 
 

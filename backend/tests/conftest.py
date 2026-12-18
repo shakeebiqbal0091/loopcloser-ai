@@ -1,5 +1,9 @@
 """Test setup. Tests run against the separate local `loopcloser_test`
-database, never the development database, and wipe it between tests."""
+database, never the development database, and wipe it between tests.
+
+Authentication uses the TEST-ONLY token issuer in `auth_support.py`: the
+client fixture replaces the app's signing-key source through a dependency
+override. The application itself has no setting that loads test keys."""
 
 from __future__ import annotations
 
@@ -18,7 +22,8 @@ if not _TEST_URL or not urlsplit(_TEST_URL).path.endswith("_test"):
     raise RuntimeError("Refusing to run tests: LOOPCLOSER_TEST_DATABASE_URL must name a *_test database.")
 os.environ["LOOPCLOSER_DATABASE_URL"] = _TEST_URL
 os.environ["LOOPCLOSER_ENV"] = "test"
-os.environ["LOOPCLOSER_DEV_IDENTITY"] = "enabled"
+os.environ["LOOPCLOSER_AUTH_ISSUER"] = "https://test-issuer.invalid/"
+os.environ["LOOPCLOSER_AUTH_AUDIENCE"] = "https://rest-api.test.invalid"
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -26,10 +31,12 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from auth_support import TEST_ISSUER, FakeJwksEndpoint, InMemoryJwksClient, bearer, mint  # noqa: E402
+from loopcloser.api.identity import signing_keys  # noqa: E402
 from loopcloser.api.main import create_app  # noqa: E402
 from loopcloser.config import get_settings  # noqa: E402
 from loopcloser.persistence.db import get_engine, make_session_factory  # noqa: E402
-from loopcloser.persistence.models import User  # noqa: E402
+from loopcloser.persistence.models import User, UserIdentity  # noqa: E402
 from loopcloser.services.accounts import ensure_user_with_workspaces  # noqa: E402
 from loopcloser.services.commitments import workspaces_for_user  # noqa: E402
 
@@ -63,7 +70,7 @@ def clean_tables() -> Iterator[None]:
         conn.execute(text(
             "TRUNCATE commitment_versions, review_decisions, review_items, audit_events, "
             "commitment_source_links, commitment_candidates, commitments, source_items, "
-            "gmail_connections, worker_runs, workspace_memberships, workspaces CASCADE"))
+            "gmail_connections, worker_runs, workspace_memberships, workspaces, user_identities CASCADE"))
         conn.execute(text("DELETE FROM actors WHERE kind = 'human'"))
         conn.execute(text("DELETE FROM users"))
 
@@ -76,8 +83,20 @@ def session() -> Iterator[Session]:
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app())
+def jwks_endpoint() -> FakeJwksEndpoint:
+    return FakeJwksEndpoint()
+
+
+@pytest.fixture
+def jwks_client(jwks_endpoint: FakeJwksEndpoint) -> InMemoryJwksClient:
+    return InMemoryJwksClient(jwks_endpoint)
+
+
+@pytest.fixture
+def client(jwks_client: InMemoryJwksClient) -> TestClient:
+    app = create_app()
+    app.dependency_overrides[signing_keys] = lambda: jwks_client
+    return TestClient(app)
 
 
 class Person:
@@ -87,7 +106,12 @@ class Person:
         ws = {w.type: w for w in workspaces_for_user(session, self.user.id)}
         self.personal = ws["personal"]
         self.professional = ws["professional"]
-        self.headers = {"X-Dev-User": email}
+        # Linked directly here (test setup); real links go through the
+        # owner-run command and are audited (ADR-027 #5).
+        self.subject = f"google-oauth2|{name.lower()}"
+        session.add(UserIdentity(user_id=self.user.id, issuer=TEST_ISSUER, subject=self.subject))
+        session.commit()
+        self.headers = bearer(mint(self.subject))
 
 
 @pytest.fixture

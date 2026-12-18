@@ -13,8 +13,10 @@ items and one Worker Run, then records, as the Worker actor, one automatically
 captured commitment (`detected`) and one Candidate awaiting review. Nothing
 contacts Gmail or any AI model.
 
-Both refuse to run unless the local development identity is active
-(development or test environment, local database).
+Both refuse to run outside a local development or test environment with a
+database on this computer. The seeded user cannot sign in until the owner
+links a real Auth0 identity to it (`python -m loopcloser.admin link-identity`,
+ADR-027 #5); there is no development login.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from __future__ import annotations
 import sys
 import uuid
 
-from loopcloser.config import dev_identity_active, get_settings
+from loopcloser.config import UnsafeConfiguration, get_settings, require_local_development
 from loopcloser.persistence.db import get_engine, make_session_factory
 from loopcloser.domain.enums import MandatoryReviewFlag
 from loopcloser.persistence.models import Actor
@@ -36,13 +38,15 @@ DEV_USER_EMAIL = "dev-user@loopcloser.local"
 
 def seed() -> None:
     settings = get_settings()
-    if not dev_identity_active(settings):
-        sys.exit("Refusing to seed: the local development identity is not enabled.")
+    try:
+        require_local_development(settings, "seed")
+    except UnsafeConfiguration as exc:
+        sys.exit(str(exc))
     session = make_session_factory(get_engine())()
     try:
         user = ensure_user_with_workspaces(session, email=DEV_USER_EMAIL,
                                            display_name="Dev User", timezone=settings.dev_timezone)
-        print(f"Development user: {user.email}")
+        print(f"Development user: {user.email}  (User id {user.id})")
         for ws in workspaces_for_user(session, user.id):
             print(f"  {ws.type:<13} workspace {ws.id}  (timezone {ws.timezone})")
     finally:
@@ -51,8 +55,10 @@ def seed() -> None:
 
 def demo_review() -> None:
     settings = get_settings()
-    if not dev_identity_active(settings):
-        sys.exit("Refusing to add demo data: the local development identity is not enabled.")
+    try:
+        require_local_development(settings, "add demo data")
+    except UnsafeConfiguration as exc:
+        sys.exit(str(exc))
     session = make_session_factory(get_engine())()
     try:
         user = ensure_user_with_workspaces(session, email=DEV_USER_EMAIL,

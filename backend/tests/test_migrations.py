@@ -1,12 +1,17 @@
-"""Migration 0003 (version -> decision in the same workspace): it keeps
-existing M2a and M2b records, round-trips safely, and refuses to upgrade
-over a cross-workspace reference instead of deleting or rewriting it.
+"""Migrations 0003 (version -> decision in the same workspace) and 0004
+(human identities).
 
-These tests move the test database down to 0002 and back; each one returns
-it to head before finishing."""
+0003 keeps existing M2a and M2b records, round-trips safely, and refuses to
+upgrade over a cross-workspace reference instead of deleting or rewriting it.
+0004 keeps existing users and their work, round-trips safely, and refuses to
+downgrade while sign-in links or disabled accounts would be lost.
+
+These tests move the test database down (to 0002 or 0003) and back; each one
+returns it to head before finishing."""
 
 from __future__ import annotations
 
+import pytest
 from alembic import command
 from sqlalchemy import text
 
@@ -23,6 +28,13 @@ SNAPSHOT_SQL = ("SELECT v.id, v.change_code, v.review_decision_id, d.outcome FRO
 def _fk() -> str:
     with get_engine().connect() as conn:
         return conn.execute(text(FK_SQL)).scalar_one()
+
+
+def _drop_test_identities() -> None:
+    """Going below 0004 refuses to discard sign-in links (see test_0004_*), so
+    remove the fixtures' test links first. TRUNCATE is test-only cleanup."""
+    with get_engine().begin() as conn:
+        conn.execute(text("TRUNCATE user_identities"))
 
 
 def _snapshot() -> list[tuple]:
@@ -54,6 +66,7 @@ def test_0003_round_trip_keeps_existing_records(client, session, alice, alice_so
     assert "(review_decision_id, workspace_id)" in _fk()
 
     cfg = alembic_config()
+    _drop_test_identities()
     command.downgrade(cfg, "0002")
     try:
         assert _fk() == "FOREIGN KEY (review_decision_id) REFERENCES review_decisions(id)"
@@ -72,6 +85,7 @@ def test_0003_refuses_to_upgrade_over_a_cross_workspace_reference(client, sessio
     session.close()
 
     cfg = alembic_config()
+    _drop_test_identities()
     command.downgrade(cfg, "0002")
     try:
         with get_engine().begin() as conn:  # allowed by the 0001 single-column foreign key
@@ -94,4 +108,67 @@ def test_0003_refuses_to_upgrade_over_a_cross_workspace_reference(client, sessio
         # Test-only cleanup of the deliberately invalid row, then back to head.
         with get_engine().begin() as conn:
             conn.execute(text("TRUNCATE commitment_versions CASCADE"))
+        command.upgrade(cfg, "head")
+
+
+# ------------------------------------------------------------------ 0004 (human identities)
+
+IDENTITY_OBJECTS_SQL = (
+    "SELECT (SELECT count(*) FROM information_schema.tables WHERE table_name = 'user_identities'), "
+    "(SELECT count(*) FROM information_schema.columns WHERE table_name = 'users' "
+    "AND column_name = 'disabled_at'), "
+    "(SELECT count(*) FROM pg_proc WHERE proname = 'loopcloser_identity_guard')")
+ACCOUNT_SNAPSHOT_SQL = ("SELECT u.id, u.email, a.id, m.workspace_id, m.role FROM users u "
+                        "JOIN actors a ON a.user_id = u.id "
+                        "JOIN workspace_memberships m ON m.user_id = u.id ORDER BY u.id, m.workspace_id")
+
+
+def _identity_objects() -> tuple:
+    with get_engine().connect() as conn:
+        return tuple(conn.execute(text(IDENTITY_OBJECTS_SQL)).one())
+
+
+def _accounts() -> list[tuple]:
+    with get_engine().connect() as conn:
+        return [tuple(r) for r in conn.execute(text(ACCOUNT_SNAPSHOT_SQL))]
+
+
+def test_0004_round_trip_keeps_users_and_their_work(client, session, alice, alice_sources):
+    _make_workflow_records(client, alice, alice_sources)
+    session.close()
+    accounts_before, records_before = _accounts(), _snapshot()
+    assert _identity_objects() == (1, 1, 1)
+
+    cfg = alembic_config()
+    _drop_test_identities()
+    command.downgrade(cfg, "0003")
+    try:
+        assert _identity_objects() == (0, 0, 0)
+        assert _accounts() == accounts_before and _snapshot() == records_before
+    finally:
+        command.upgrade(cfg, "head")
+    assert _identity_objects() == (1, 1, 1)
+    assert _accounts() == accounts_before and _snapshot() == records_before
+
+
+def test_0004_downgrade_refuses_to_discard_linked_identities(alice):
+    cfg = alembic_config()
+    try:
+        with pytest.raises(RuntimeError, match="Refusing to downgrade"):
+            command.downgrade(cfg, "0003")
+        assert _identity_objects() == (1, 1, 1)
+    finally:
+        command.upgrade(cfg, "head")
+
+
+def test_0004_downgrade_refuses_to_discard_a_disabled_account(session, alice):
+    from loopcloser.services import accounts
+    accounts.set_user_disabled(session, user_id=alice.user.id, disabled=True)
+    session.close()
+    _drop_test_identities()
+    cfg = alembic_config()
+    try:
+        with pytest.raises(RuntimeError, match="1 disabled accounts"):
+            command.downgrade(cfg, "0003")
+    finally:
         command.upgrade(cfg, "head")

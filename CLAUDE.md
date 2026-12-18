@@ -2,8 +2,8 @@
 
 **Project:** LoopCloser AI  
 **Document Type:** Project-Wide Development Instructions  
-**Version:** 1.6.0\
-**Status:** Governing Instructions — M2a local walking skeleton (authorized 2026-12-16, ADR-024)\
+**Version:** 1.7.0\
+**Status:** Governing Instructions — M2 Backend and Database Foundation approved 2026-12-18; M3 not yet authorized\
 **Primary Development Tool:** Claude Code  
 **Project Owner:** User  
 **Architecture:** Modular Application + Independently Deployable MCP Server
@@ -740,7 +740,7 @@ The project must be built in controlled milestones.
 |---|---|
 | M0 | Project Foundation (completed) |
 | M1 | System Design (completed) |
-| M2 | Backend and Database Foundation |
+| M2 | Backend and Database Foundation (approved) |
 | M3 | Independent MCP Server |
 | M4 | AI Worker |
 | M5 | Frontend Dashboard |
@@ -939,7 +939,7 @@ A successful AI response alone does not prove that commitment extraction is corr
 
 # 21. Current Project State
 
-**Current milestone: M0 and M1 completed; M2a — local walking skeleton authorized 2026-12-16 (ADR-024). M1's remaining design items are designed in the milestone that first needs them. PostgreSQL, FastAPI and Pydantic are confirmed; other Proposed technology decisions remain Proposed.**
+**Current milestone: M0, M1 and M2 completed; M2 — Backend and Database Foundation approved by the project owner 2026-12-18. M3 — Independent MCP Server is not started and requires explicit owner approval. M1's remaining design items are designed in the milestone that first needs them. PostgreSQL, FastAPI and Pydantic are confirmed, and Auth0 is the confirmed authentication provider (ADR-026, ADR-027); other Proposed technology decisions remain Proposed.**
 
 The project has an initial documentation package containing:
 
@@ -958,7 +958,7 @@ The project owner wants to use Claude Pro and Claude Code to implement the proje
 
 The architecture and implementation plan must be reviewed before coding begins.
 
-Some decisions remain open and must be tracked in `DECISIONS.md`, including the authentication provider, cloud hosting provider and deployment region, final OAuth scopes, data retention policy, notification channel, MCP SDK and protocol version, and model selection and cost limits. Each must be resolved before the milestone that depends on it (ADR-018).
+Some decisions remain open and must be tracked in `DECISIONS.md`, including the cloud hosting provider and deployment region, final OAuth scopes, data retention policy, notification channel, MCP SDK and protocol version, and model selection and cost limits. Each must be resolved before the milestone that depends on it (ADR-018). The authentication provider (Auth0, ADR-026) and the human account model (ADR-027) are resolved.
 
 Do not invent approved answers for unresolved decisions.
 
@@ -1007,3 +1007,4 @@ Follow the approved documentation, implement one milestone at a time, and never 
 | 1.4.0 | 2026-12-15 | §6 approved runtime baseline recorded (ADR-019); table heading relabelled "Working technology baseline (ADR-012)" |
 | 1.5.0 | 2026-12-15 | Header and §21 status: M1 in progress (authorized 2026-12-15 for design work only); §5.1 E PostgreSQL marked proposed (ADR-005) |
 | 1.6.0 | 2026-12-16 | Header, §5.1 E, §15 table and §21: M1 completed, M2a authorized, PostgreSQL confirmed (ADR-024) |
+| 1.7.0 | 2026-12-18 | Header, §15 table and §21: M2 approved by the project owner; authentication provider resolved (ADR-026, ADR-027) |

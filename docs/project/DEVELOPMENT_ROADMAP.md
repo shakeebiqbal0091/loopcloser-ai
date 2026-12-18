@@ -1,9 +1,9 @@
 # Development Roadmap — LoopCloser AI
 
 **Document ID:** LCA-DOC-008  
-**Version:** 1.9.0\
+**Version:** 1.11.0\
 **Status:** Proposed for owner review; milestone order approved by the project owner on 2026-12-14 (ADR-011)  
-**Current milestone:** M2b — Commitment Review Workflow approved by the project owner 2026-12-17 (ADR-025); M2a committed locally 2026-12-16
+**Current milestone:** M2 — Backend and Database Foundation approved by the project owner 2026-12-18; M3 — Independent MCP Server not started and not authorized
 
 ## 1. Delivery approach
 
@@ -54,6 +54,8 @@ Deliverables:
 - Backup/restore procedure.
 
 Exit gate: Isolation, state transition, versioning and recovery tests pass.
+
+Status: approved by the project owner on 2026-12-18. Evidence: the final M2 readiness review (2026-12-18): automated tests 376 passed, 0 failed; Alembic `0004` at head with no schema drift; live authentication and authorization checks 16 of 16 passed with a real Auth0 access token (owner-provided output). Comprises M2a, M2b and M2 human authentication (ADR-026, ADR-027).
 
 #### M2a — Local walking skeleton (authorized 2026-12-16, ADR-024)
 The first runnable slice of M2:
@@ -219,7 +221,7 @@ Exit gate: Security and operational acceptance criteria pass.
 
 ## 6. Current status
 
-M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking skeleton is implemented and committed locally. M2b — Commitment Review Workflow is implemented and approved by the project owner (2026-12-17, ADR-025). The rest of M2, and M3–M8, are not started and each needs explicit owner approval.
+M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking skeleton is implemented and committed locally. M2b — Commitment Review Workflow is implemented and approved by the project owner (2026-12-17, ADR-025). M2 human authentication (Auth0 access-token validation, owner-run provisioning and identity linking, account disabling; ADR-026, ADR-027) is implemented and verified with real Google sign-in through the owner's Auth0 development tenant; the existing development User was linked by the owner-run command. M2 — Backend and Database Foundation as a whole was approved by the project owner on 2026-12-18, on the basis of the final M2 readiness review (2026-12-18): automated tests 376 passed, 0 failed; Alembic `0004` at head with no schema drift; live authentication and authorization checks 16 of 16 passed with a real Auth0 access token (owner-provided output). The M2 authentication work is not yet committed. M2 approval does not authorize M3–M8: none is started, and each needs explicit owner approval.
 
 ## 7. Change history
 
@@ -235,3 +237,5 @@ M0 and M1 are completed (M1 approved 2026-12-16, ADR-024). M2a — local walking
 | 1.7.0 | 2026-12-16 | M1 completed; remaining M1 deliverables mapped to the milestones that first need them; M2a local walking skeleton added and authorized; ADR-005 confirmed (ADR-024) |
 | 1.8.0 | 2026-12-16 | M2a recorded as committed locally; M2b Commitment Review Workflow added and authorized (ADR-025) |
 | 1.9.0 | 2026-12-17 | M2b approved by the project owner |
+| 1.10.0 | 2026-12-18 | M2 human authentication recorded as implemented locally, awaiting M2 exit-gate review |
+| 1.11.0 | 2026-12-18 | M2 — Backend and Database Foundation approved by the project owner; live Auth0 sign-in verified |

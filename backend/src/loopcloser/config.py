@@ -24,7 +24,15 @@ class Settings(BaseSettings):
     env: Literal["development", "test", "production"] = "production"
     database_url: str = ""
     test_database_url: str = ""
-    dev_identity: Literal["enabled", "disabled"] = "disabled"
+    # Auth0 (ADR-026, ADR-027). Not secrets: the tenant's token issuer, exactly
+    # as it appears in tokens (Auth0 adds a trailing slash), and the REST API's
+    # audience (its API identifier in Auth0).
+    auth_issuer: str = ""
+    auth_audience: str = ""
+    # Optional, not a secret: the Client ID of the Auth0 single-page application
+    # used only to sign in from the local API docs page (/docs) with PKCE. When
+    # empty, the docs page offers no sign-in.
+    auth_docs_client_id: str = ""
     dev_timezone: str = "UTC"
 
     @field_validator("dev_timezone")
@@ -35,8 +43,8 @@ class Settings(BaseSettings):
 
 
 class UnsafeConfiguration(RuntimeError):
-    """Raised when settings would make the development identity reachable
-    outside local development (ADR-024 #7)."""
+    """Raised when settings are missing or unsafe; the app refuses to start
+    rather than run without verifiable authentication (fail closed)."""
 
 
 def database_is_local(url: str) -> bool:
@@ -44,27 +52,31 @@ def database_is_local(url: str) -> bool:
     return host in LOCAL_HOSTS
 
 
-def dev_identity_active(settings: Settings) -> bool:
-    """True only when the local development identity may be used.
+def jwks_url(settings: Settings) -> str:
+    """The issuer's signing keys, checked for a safe configuration first.
 
-    Fails closed: if the identity is enabled anywhere other than a local
-    development or test environment with a local database, refuse to run
-    instead of silently allowing or ignoring it.
+    Fails closed (ADR-027 #6): without an HTTPS issuer and an audience the
+    application refuses to start. There is no setting that disables
+    authentication or loads other keys.
     """
-    if settings.dev_identity != "enabled":
-        return False
-    if settings.env not in ("development", "test"):
+    parts = urlsplit(settings.auth_issuer)
+    if parts.scheme != "https" or not parts.hostname or parts.query or parts.fragment:
         raise UnsafeConfiguration(
-            "LOOPCLOSER_DEV_IDENTITY is enabled but LOOPCLOSER_ENV is "
-            f"'{settings.env}'. The development identity is local-only and must "
-            "never run in production. Disable it."
-        )
-    if not database_is_local(settings.database_url):
+            "LOOPCLOSER_AUTH_ISSUER must be the Auth0 tenant's HTTPS issuer, for example "
+            "https://<tenant>.<region>.auth0.com/ (see docs/project/README.md).")
+    if not settings.auth_audience.strip():
         raise UnsafeConfiguration(
-            "LOOPCLOSER_DEV_IDENTITY is enabled but the database is not on this "
-            "computer. The development identity is local-only."
-        )
-    return True
+            "LOOPCLOSER_AUTH_AUDIENCE must be the REST API identifier configured in Auth0.")
+    return settings.auth_issuer.rstrip("/") + "/.well-known/jwks.json"
+
+
+def require_local_development(settings: Settings, purpose: str) -> None:
+    """Development-only helpers (fake data, seeding) run only in a local
+    development or test environment against a database on this computer."""
+    if settings.env not in ("development", "test") or not database_is_local(settings.database_url):
+        raise UnsafeConfiguration(
+            f"Refusing to {purpose}: this helper runs only with LOOPCLOSER_ENV=development "
+            "or test and a database on this computer.")
 
 
 @lru_cache

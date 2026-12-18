@@ -54,6 +54,31 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)
     display_name: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Set while the account is disabled (ADR-027 #8): every request is refused,
+    # but the User, Actor, memberships and history are kept. Reversible.
+    disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserIdentity(Base):
+    """An external sign-in identity (token issuer + subject) linked to one User
+    (ADR-027 #4). Never matched by email. Rows are never deleted: unlinking sets
+    `unlinked_at` once, and a database trigger refuses any other change."""
+
+    __tablename__ = "user_identities"
+    __table_args__ = (
+        UniqueConstraint("issuer", "subject", name="identity_issuer_subject"),
+        CheckConstraint("issuer <> '' AND subject <> ''", name="identity_not_blank"),
+        CheckConstraint("unlinked_at IS NULL OR unlinked_at >= linked_at",
+                        name="identity_unlinked_after_linked"),
+        Index("one_active_identity_per_user", "user_id", unique=True,
+              postgresql_where=text("unlinked_at IS NULL")),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    issuer: Mapped[str] = mapped_column(String(500))
+    subject: Mapped[str] = mapped_column(String(255))
+    linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    unlinked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Actor(Base):
